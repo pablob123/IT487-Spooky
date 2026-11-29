@@ -68,6 +68,7 @@ public class PlayerMovement : MonoBehaviour
         {
             currentInput = Vector2.zero;
             rb.linearVelocity = Vector2.zero;
+            playerAnim(currentInput);
         }
 
         if (currentInput != Vector2.zero)

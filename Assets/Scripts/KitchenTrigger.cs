@@ -44,5 +44,17 @@ public class KitchenTrigger : MonoBehaviour
 
         houseLight.intensity = 0.125f;
         playerLight.SetActive(true);
+
+        HouseDialogueManager dialogueManager = GameObject.Find("HouseCanvas")
+            .GetComponent<HouseDialogueManager>();
+
+        dialogueManager.StartDialogue(new string[]
+        {
+    "The power went out.",
+    "I should check the breaker in the basement."
+        });
+
+        dialogueManager.objectiveText.GetComponent<TMPro.TMP_Text>().text =
+            "Objective: Restore the power";
     }
 }
