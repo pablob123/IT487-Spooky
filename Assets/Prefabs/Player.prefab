@@ -13,6 +13,7 @@ GameObject:
   - component: {fileID: 5461758515968723918}
   - component: {fileID: 4917120652552625156}
   - component: {fileID: 6793396014412747795}
+  - component: {fileID: -3314268312280319109}
   m_Layer: 0
   m_Name: Player
   m_TagString: Player
@@ -181,3 +182,34 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::PlayerMovement
   moveSpeed: 5
+  isMovementLocked: 0
+  isAutoWalking: 0
+  autoWalkTarget: {fileID: 0}
+  autoWalkSpeed: 2
+  interactor: {fileID: 0}
+  footsteps: {fileID: 0}
+  normalWalking: {fileID: 0}
+  dirtWalking: {fileID: 0}
+  onDirt: 0
+--- !u!95 &-3314268312280319109
+Animator:
+  serializedVersion: 7
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 5653641576037364747}
+  m_Enabled: 1
+  m_Avatar: {fileID: 0}
+  m_Controller: {fileID: 9100000, guid: c576df59580bdf54ba1be063e398bfed, type: 2}
+  m_CullingMode: 0
+  m_UpdateMode: 0
+  m_ApplyRootMotion: 0
+  m_LinearVelocityBlending: 0
+  m_StabilizeFeet: 0
+  m_AnimatePhysics: 0
+  m_WarningMessage: 
+  m_HasTransformHierarchy: 1
+  m_AllowConstantClipSamplingOptimization: 1
+  m_KeepAnimatorStateOnDisable: 0
+  m_WriteDefaultValuesOnDisable: 0
