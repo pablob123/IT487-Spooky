@@ -17387,6 +17387,9 @@ PrefabInstance:
     - targetCorrespondingSourceObject: {fileID: 5653641576037364747, guid: dd4f5c5342e4b3d49bdfe5a779f09513, type: 3}
       insertIndex: -1
       addedObject: {fileID: 1281178608}
+    - targetCorrespondingSourceObject: {fileID: 5653641576037364747, guid: dd4f5c5342e4b3d49bdfe5a779f09513, type: 3}
+      insertIndex: -1
+      addedObject: {fileID: 1281178612}
   m_SourcePrefab: {fileID: 100100000, guid: dd4f5c5342e4b3d49bdfe5a779f09513, type: 3}
 --- !u!1 &1281178603 stripped
 GameObject:
@@ -17550,6 +17553,28 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 8311dec5f0ddb894caf97215d45716f0, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::PlayerMovement
+--- !u!95 &1281178612
+Animator:
+  serializedVersion: 7
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1281178603}
+  m_Enabled: 1
+  m_Avatar: {fileID: 0}
+  m_Controller: {fileID: 9100000, guid: c576df59580bdf54ba1be063e398bfed, type: 2}
+  m_CullingMode: 0
+  m_UpdateMode: 0
+  m_ApplyRootMotion: 0
+  m_LinearVelocityBlending: 0
+  m_StabilizeFeet: 0
+  m_AnimatePhysics: 0
+  m_WarningMessage: 
+  m_HasTransformHierarchy: 1
+  m_AllowConstantClipSamplingOptimization: 1
+  m_KeepAnimatorStateOnDisable: 0
+  m_WriteDefaultValuesOnDisable: 0
 --- !u!1 &1309477613
 GameObject:
   m_ObjectHideFlags: 0
@@ -18855,7 +18880,7 @@ SpriteRenderer:
   m_GlobalIlluminationMeshLod: 0
   m_SortingLayerID: 0
   m_SortingLayer: 0
-  m_SortingOrder: 2
+  m_SortingOrder: 3
   m_MaskInteraction: 0
   m_Sprite: {fileID: 8596640243658272642, guid: 50581dc4040198c458e60240cba22876, type: 3}
   m_Color: {r: 1, g: 1, b: 1, a: 1}
@@ -40966,6 +40991,10 @@ PrefabInstance:
     - target: {fileID: 591766709522430351, guid: 16fbdc26bb81c0c4290e872826d99359, type: 3}
       propertyPath: m_Name
       value: Fence_0
+      objectReference: {fileID: 0}
+    - target: {fileID: 5651891517797868832, guid: 16fbdc26bb81c0c4290e872826d99359, type: 3}
+      propertyPath: m_SortingOrder
+      value: 21
       objectReference: {fileID: 0}
     - target: {fileID: 6497151756834154600, guid: 16fbdc26bb81c0c4290e872826d99359, type: 3}
       propertyPath: m_LocalPosition.x

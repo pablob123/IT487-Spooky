@@ -21,10 +21,13 @@ public class PlayerMovement : MonoBehaviour
     public AudioClip normalWalking;
     public AudioClip dirtWalking;
     public bool onDirt = false;
+    private Animator _animator;
+    private bool faceRight = false;
 
     void Start()
     {
         rb = GetComponent<Rigidbody2D>();
+        _animator = GetComponent<Animator>();
 
         footsteps.clip = normalWalking;
         footsteps.loop = true;
@@ -51,12 +54,15 @@ public class PlayerMovement : MonoBehaviour
                 currentInput = Vector2.zero;
                 rb.linearVelocity = Vector2.zero;
             }
+            playerAnim(currentInput);
         }
 
         else if (!isMovementLocked)
         {
             currentInput = GetInput();
             rb.linearVelocity = currentInput * moveSpeed;
+            playerAnim(currentInput);
+            
         }
         else
         {
@@ -90,6 +96,42 @@ public class PlayerMovement : MonoBehaviour
         else
         {
             footsteps.Pause();
+        }
+    }
+    private void playerAnim(Vector2 moveDirection)
+    {
+        if (currentInput.x > 0)
+        {
+            faceRight = true;
+            _animator.Play("PlayerWalkRight");
+        }
+
+        else if (currentInput.x < 0)
+        {
+            faceRight = false;
+            _animator.Play("PlayerWalkLeft");
+        }
+
+        else if (currentInput.y != 0 && currentInput.x == 0)
+        {
+            if (faceRight == false)
+            {
+                _animator.Play("PlayerWalkLeft");
+            }
+            else if (faceRight == true)
+            {
+                _animator.Play("PlayerWalkRight");
+            }
+        }
+
+        else if (currentInput.x == 0 && faceRight == true)
+        {
+            _animator.Play("PlayerIdleRight");
+        }
+
+        else if (currentInput.x == 0 && faceRight == false)
+        {
+            _animator.Play("PlayerIdleLeft");
         }
     }
 
