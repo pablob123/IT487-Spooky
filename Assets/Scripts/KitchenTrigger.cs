@@ -42,7 +42,7 @@ public class KitchenTrigger : MonoBehaviour
         houseLight.intensity = 1f;
         yield return new WaitForSeconds(0.4f);
 
-        houseLight.intensity = 0.125f;
+        houseLight.intensity = 0.05f;
         playerLight.SetActive(true);
 
         HouseDialogueManager dialogueManager = GameObject.Find("HouseCanvas")
