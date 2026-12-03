@@ -55,6 +55,9 @@ public class HouseDialogueManager : MonoBehaviour
         BedInteraction.hasSlept = false;
         KitchenTrigger.powerOut = false;
 
+        BreakerInteraction.hasInspected = false;
+        BreakerScare.hasPlayed = false;
+
         dialoguePanel.SetActive(false);
         objectiveText.SetActive(false);
 

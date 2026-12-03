@@ -49,7 +49,7 @@ public class PlayerManager : MonoBehaviour
             }
             else if (floorVal == 3)
             {
-                position = new Vector3(30.42f, 9.59f, 0f);
+                position = new Vector3(0.25f, 12f, 0f);
                 StartCoroutine(floorChange(floor, position));
             }
     }
