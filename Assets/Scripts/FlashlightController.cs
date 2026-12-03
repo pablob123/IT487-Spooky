@@ -6,21 +6,26 @@ public class FlashlightController : MonoBehaviour
     [Header("References")]
     [SerializeField] private Light2D flashlight;
     [SerializeField] private GameObject playerLight;
+    [SerializeField] private InventoryManager inventoryManager;
 
     [Header("Controls")]
     [SerializeField] private KeyCode toggleKey = KeyCode.F;
     [SerializeField] private float rotationSpeed = 720f;
 
     private bool isOn = false;
+    public bool hasFlashlight = false;
     private Vector2 facingDirection = Vector2.down;
 
     void Start()
     {
-        if (flashlight == null)
-            flashlight = GetComponentInChildren<Light2D>();
+
+        if (inventoryManager == null)
+            inventoryManager = FindAnyObjectByType<InventoryManager>();
+
 
         if (flashlight != null)
             flashlight.enabled = isOn;
+
     }
 
     void Update()
@@ -32,15 +37,15 @@ public class FlashlightController : MonoBehaviour
 
     private void HandleToggle()
     {
+        if (!hasFlashlight) return; 
+
         if (Input.GetKeyDown(toggleKey) && flashlight != null)
         {
             isOn = !isOn;
             flashlight.enabled = isOn;
-        }
-        if (playerLight != null)
-        {
-            
-            playerLight.SetActive(!isOn && KitchenTrigger.powerOut);
+
+            if (playerLight != null)
+                playerLight.SetActive(!isOn && KitchenTrigger.powerOut);
         }
     }
 

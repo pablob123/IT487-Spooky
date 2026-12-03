@@ -6,6 +6,7 @@ using TMPro;
 public class InventoryManager : MonoBehaviour
 {
     int key_count = 0;
+    bool hasFlashlight = false;
     public TextMeshProUGUI PopUpText;
     public float displaytime = 2.5f;
 
@@ -29,6 +30,15 @@ public class InventoryManager : MonoBehaviour
 
         }
     }
+    public void AddFlashlight()
+    {
+        hasFlashlight = true;
+    }
+    public bool HasFlashlight()
+    {
+        return hasFlashlight;
+    }
+
 
     private IEnumerator HideMessageTimer()
     {

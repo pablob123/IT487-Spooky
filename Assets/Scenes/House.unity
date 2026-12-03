@@ -24562,8 +24562,10 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::FlashlightController
   flashlight: {fileID: 122983485}
   playerLight: {fileID: 1028649701}
+  inventoryManager: {fileID: 897856433}
   toggleKey: 102
   rotationSpeed: 720
+  hasFlashlight: 0
 --- !u!1 &2087765099
 GameObject:
   m_ObjectHideFlags: 0
