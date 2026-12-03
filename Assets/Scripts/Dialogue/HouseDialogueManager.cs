@@ -58,6 +58,9 @@ public class HouseDialogueManager : MonoBehaviour
         BreakerInteraction.hasInspected = false;
         BreakerScare.hasPlayed = false;
 
+        BreakerInteraction.hasRepaired = false;
+        FlashlightPickup.hasFuse = false;
+
         dialoguePanel.SetActive(false);
         objectiveText.SetActive(false);
 
