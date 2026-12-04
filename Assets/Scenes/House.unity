@@ -16797,7 +16797,7 @@ RectTransform:
   m_AnchorMin: {x: 0.5, y: 0.5}
   m_AnchorMax: {x: 0.5, y: 0.5}
   m_AnchoredPosition: {x: 0, y: 1.535}
-  m_SizeDelta: {x: 1.7574, y: 1.0424}
+  m_SizeDelta: {x: 2, y: 1}
   m_Pivot: {x: 0.5, y: 0.5}
 --- !u!114 &256515750
 MonoBehaviour:
@@ -16819,7 +16819,7 @@ MonoBehaviour:
   m_OnCullStateChanged:
     m_PersistentCalls:
       m_Calls: []
-  m_Sprite: {fileID: 0}
+  m_Sprite: {fileID: -4468988779900975509, guid: ae5ccc8ec5ae95545ad62f8b0a60cddd, type: 3}
   m_Type: 0
   m_PreserveAspect: 0
   m_FillCenter: 1
@@ -16926,7 +16926,7 @@ GameObject:
   - component: {fileID: 362667741}
   - component: {fileID: 362667740}
   m_Layer: 0
-  m_Name: Table_1
+  m_Name: Chair2
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -16976,7 +16976,7 @@ BoxCollider2D:
     drawMode: 0
     adaptiveTiling: 0
   m_AutoTiling: 0
-  m_Size: {x: 0.9375, y: 1.9375}
+  m_Size: {x: 0.9, y: 1.6}
   m_EdgeRadius: 0
 --- !u!212 &362667741
 SpriteRenderer:
@@ -23936,7 +23936,7 @@ GameObject:
   - component: {fileID: 1549416619}
   - component: {fileID: 1549416618}
   m_Layer: 0
-  m_Name: Table_0
+  m_Name: Table
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -23986,7 +23986,7 @@ BoxCollider2D:
     drawMode: 0
     adaptiveTiling: 0
   m_AutoTiling: 0
-  m_Size: {x: 2.8125, y: 1.6875}
+  m_Size: {x: 2.5, y: 1.3}
   m_EdgeRadius: 0
 --- !u!212 &1549416619
 SpriteRenderer:
@@ -24388,7 +24388,7 @@ GameObject:
   - component: {fileID: 2062348095}
   - component: {fileID: 2062348094}
   m_Layer: 0
-  m_Name: Table_2
+  m_Name: Chair1
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -24438,7 +24438,7 @@ BoxCollider2D:
     drawMode: 0
     adaptiveTiling: 0
   m_AutoTiling: 0
-  m_Size: {x: 0.9375, y: 1.9375}
+  m_Size: {x: 0.9, y: 1.6}
   m_EdgeRadius: 0
 --- !u!212 &2062348095
 SpriteRenderer:
