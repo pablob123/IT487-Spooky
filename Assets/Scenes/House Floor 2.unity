@@ -188,17 +188,37 @@ PrefabInstance:
       propertyPath: m_Name
       value: 'Flashlight '
       objectReference: {fileID: 0}
+    - target: {fileID: 5179220650446846800, guid: f37dcdb8e25b9f44fb6d5faa9d1805ec, type: 3}
+      propertyPath: m_SpriteTilingProperty.oldSize.x
+      value: 0.42857143
+      objectReference: {fileID: 0}
+    - target: {fileID: 5179220650446846800, guid: f37dcdb8e25b9f44fb6d5faa9d1805ec, type: 3}
+      propertyPath: m_SpriteTilingProperty.oldSize.y
+      value: 0.9285714
+      objectReference: {fileID: 0}
+    - target: {fileID: 5668942461238464103, guid: f37dcdb8e25b9f44fb6d5faa9d1805ec, type: 3}
+      propertyPath: m_Size.x
+      value: 0.2
+      objectReference: {fileID: 0}
+    - target: {fileID: 5668942461238464103, guid: f37dcdb8e25b9f44fb6d5faa9d1805ec, type: 3}
+      propertyPath: m_Size.y
+      value: 0.2
+      objectReference: {fileID: 0}
+    - target: {fileID: 5668942461238464103, guid: f37dcdb8e25b9f44fb6d5faa9d1805ec, type: 3}
+      propertyPath: m_Sprite
+      value: 
+      objectReference: {fileID: -2638390803197812687, guid: 805f0edbc48278a4498ae31c4ced5725, type: 3}
     - target: {fileID: 5668942461238464103, guid: f37dcdb8e25b9f44fb6d5faa9d1805ec, type: 3}
       propertyPath: m_Color.b
-      value: 0.21960786
+      value: 1
       objectReference: {fileID: 0}
     - target: {fileID: 5668942461238464103, guid: f37dcdb8e25b9f44fb6d5faa9d1805ec, type: 3}
       propertyPath: m_Color.g
-      value: 0.227451
+      value: 1
       objectReference: {fileID: 0}
     - target: {fileID: 5668942461238464103, guid: f37dcdb8e25b9f44fb6d5faa9d1805ec, type: 3}
       propertyPath: m_Color.r
-      value: 0.24705884
+      value: 1
       objectReference: {fileID: 0}
     - target: {fileID: 5668942461238464103, guid: f37dcdb8e25b9f44fb6d5faa9d1805ec, type: 3}
       propertyPath: m_SortingOrder
@@ -206,19 +226,19 @@ PrefabInstance:
       objectReference: {fileID: 0}
     - target: {fileID: 6054504131505062263, guid: f37dcdb8e25b9f44fb6d5faa9d1805ec, type: 3}
       propertyPath: m_LocalScale.x
-      value: 0.4674702
+      value: 1
       objectReference: {fileID: 0}
     - target: {fileID: 6054504131505062263, guid: f37dcdb8e25b9f44fb6d5faa9d1805ec, type: 3}
       propertyPath: m_LocalScale.y
-      value: 0.62294036
+      value: 1
       objectReference: {fileID: 0}
     - target: {fileID: 6054504131505062263, guid: f37dcdb8e25b9f44fb6d5faa9d1805ec, type: 3}
       propertyPath: m_LocalPosition.x
-      value: 11.366
+      value: 11.44
       objectReference: {fileID: 0}
     - target: {fileID: 6054504131505062263, guid: f37dcdb8e25b9f44fb6d5faa9d1805ec, type: 3}
       propertyPath: m_LocalPosition.y
-      value: 11.1954
+      value: 11.149
       objectReference: {fileID: 0}
     - target: {fileID: 6054504131505062263, guid: f37dcdb8e25b9f44fb6d5faa9d1805ec, type: 3}
       propertyPath: m_LocalPosition.z
