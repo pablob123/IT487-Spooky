@@ -5,6 +5,7 @@ using System.Collections;
 public class BreakerScare : MonoBehaviour
 {
     public GameObject monster;
+    public GameObject houseMonster;
     public Transform startPoint;
     public Transform endPoint;
 
@@ -47,5 +48,9 @@ public class BreakerScare : MonoBehaviour
         }
 
         monster.SetActive(false);
+        if (houseMonster != null)
+        {
+            houseMonster.SetActive(true);
+        }
     }
 }

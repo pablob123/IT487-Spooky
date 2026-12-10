@@ -1,0 +1,336 @@
+using System.Collections.Generic;
+using System.IO;
+using Pathfinding;
+using UnityEditor.ShaderGraph.Internal;
+using UnityEngine;
+
+public class HouseMonsterAI : MonoBehaviour
+{
+    [Header("Roaming")]
+    public float moveSpeed = 2.5f;
+
+    public float roamRadius = 10f;
+    public float minWaitTime = 0.5f;
+    public float maxWaitTime = 3f;
+
+    [Header("Chase")]
+    public float chaseSpeed = 4.5f;
+    public float detectionRange = 5f;
+    public float catchDistance = 0.6f;
+    public LayerMask wallLayer;
+
+    [Range(0f, 360f)]
+    public float visionAngle = 100f;
+
+    public float loseSightTime = 3f;
+
+    public bool isChasing = false;
+    public GameObject chaseGlow;
+
+    // NEW: Directional vision light
+    [Header("Vision Light")]
+    public Transform visionLight;
+
+    private HouseGameOver houseGameOver;
+    private Transform player;
+
+    private AIPath ai;
+
+    private Vector2 facingDirection = Vector2.down;
+    private Vector3 lastKnownPosition;
+
+    private float lastSeenTime;
+    private float waitTimer;
+    private bool isWaiting;
+    private bool hasDestination;
+
+    void Awake()
+    {
+        ai = GetComponent<AIPath>();
+    }
+
+    void Start()
+    {
+        GameObject playerObject =
+            GameObject.FindGameObjectWithTag("Player");
+
+        if (playerObject != null)
+            player = playerObject.transform;
+
+        houseGameOver =
+            FindFirstObjectByType<HouseGameOver>();
+
+        if (chaseGlow != null)
+            chaseGlow.SetActive(false);
+
+        ai.maxSpeed = moveSpeed;
+
+        // NEW: Set the initial vision light direction
+        UpdateVisionLight();
+
+        PickRandomDestination();
+    }
+
+    void Update()
+    {
+        if (houseGameOver != null &&
+            houseGameOver.isGameOver)
+        {
+            ai.isStopped = true;
+            return;
+        }
+
+        UpdateFacingDirection();
+
+        // NEW: Rotate the vision light
+        UpdateVisionLight();
+
+        bool canSeePlayer = CanSeePlayer();
+
+        if (canSeePlayer)
+        {
+            isChasing = true;
+            lastSeenTime = Time.time;
+            lastKnownPosition = player.position;
+        }
+
+        if (isChasing)
+        {
+            if (!canSeePlayer &&
+                Time.time - lastSeenTime > loseSightTime)
+            {
+                isChasing = false;
+                hasDestination = false;
+                isWaiting = false;
+
+                PickRandomDestination();
+            }
+            else
+            {
+                ChasePlayer();
+
+                if (canSeePlayer &&
+                    houseGameOver != null &&
+                    Vector2.Distance(transform.position,
+                    player.position) <= catchDistance)
+                {
+                    isChasing = false;
+                    ai.isStopped = true;
+
+                    if (chaseGlow != null)
+                        chaseGlow.SetActive(false);
+
+                    houseGameOver.TriggerGameOver();
+                    return;
+                }
+            }
+        }
+        else
+        {
+            Roam();
+        }
+
+        if (chaseGlow != null)
+            chaseGlow.SetActive(isChasing);
+    }
+
+    void UpdateFacingDirection()
+    {
+        Vector2 movement = ai.velocity;
+
+        if (movement.sqrMagnitude > 0.01f)
+        {
+            facingDirection = movement.normalized;
+        }
+    }
+
+    // NEW: Keep the vision light facing the movement direction
+    void UpdateVisionLight()
+    {
+        if (visionLight == null)
+            return;
+
+        float angle = Mathf.Atan2(
+            facingDirection.y,
+            facingDirection.x
+        ) * Mathf.Rad2Deg - 90f;
+
+        visionLight.rotation =
+            Quaternion.Euler(0f, 0f, angle);
+    }
+
+    bool CanSeePlayer()
+    {
+        if (player == null)
+            return false;
+
+        Vector2 directionToPlayer =
+            player.position - transform.position;
+
+        float distance = directionToPlayer.magnitude;
+
+        if (distance > detectionRange)
+            return false;
+
+        if (!isChasing)
+        {
+            float angle = Vector2.Angle(
+                facingDirection,
+                directionToPlayer
+            );
+
+            if (angle > visionAngle / 2f)
+                return false;
+        }
+
+        RaycastHit2D hit = Physics2D.Linecast(
+            transform.position,
+            player.position,
+            wallLayer
+        );
+
+        return hit.collider == null;
+    }
+
+    void ChasePlayer()
+    {
+        ai.isStopped = false;
+        ai.maxSpeed = chaseSpeed;
+        ai.destination = lastKnownPosition;
+
+        isWaiting = false;
+        hasDestination = false;
+    }
+
+    void Roam()
+    {
+        ai.maxSpeed = moveSpeed;
+
+        if (isWaiting)
+        {
+            waitTimer -= Time.deltaTime;
+
+            if (waitTimer <= 0f)
+            {
+                isWaiting = false;
+                PickRandomDestination();
+            }
+
+            return;
+        }
+
+        if (!hasDestination)
+        {
+            PickRandomDestination();
+            return;
+        }
+
+        if (!ai.pathPending &&
+            (ai.reachedEndOfPath || !ai.hasPath))
+        {
+            ai.isStopped = true;
+
+            isWaiting = true;
+            waitTimer = Random.Range(
+                minWaitTime,
+                maxWaitTime
+            );
+        }
+    }
+
+    void PickRandomDestination()
+    {
+        if (AstarPath.active == null)
+            return;
+
+        GraphNode currentNode = AstarPath.active
+            .GetNearest(transform.position,
+            NNConstraint.Default).node;
+
+        if (currentNode == null)
+            return;
+
+        List<GraphNode> validNodes =
+            new List<GraphNode>();
+
+        AstarPath.active.data.GetNodes(node =>
+        {
+            if (!node.Walkable)
+                return;
+
+            if (node.Area != currentNode.Area)
+                return;
+
+            Vector3 nodePosition =
+                (Vector3)node.position;
+
+            float distance = Vector2.Distance(
+                transform.position,
+                nodePosition
+            );
+
+            if (distance > 1f &&
+                distance <= roamRadius)
+            {
+                validNodes.Add(node);
+            }
+        });
+
+        if (validNodes.Count == 0)
+        {
+            ai.isStopped = true;
+            isWaiting = true;
+            waitTimer = 1f;
+            return;
+        }
+
+        GraphNode randomNode = validNodes[
+            Random.Range(0, validNodes.Count)
+        ];
+
+        ai.destination = (Vector3)randomNode.position;
+        ai.isStopped = false;
+        ai.SearchPath();
+
+        hasDestination = true;
+    }
+
+    void OnDrawGizmosSelected()
+    {
+        Gizmos.color = Color.yellow;
+
+        Vector3 origin = transform.position;
+
+        Vector3 previousPoint = origin;
+
+        int segments = 30;
+
+        for (int i = 0; i <= segments; i++)
+        {
+            float angle = Mathf.Lerp(
+                -visionAngle / 2f,
+                visionAngle / 2f,
+                (float)i / segments
+            );
+
+            Vector3 direction =
+                Quaternion.Euler(0f, 0f, angle)
+                * facingDirection;
+
+            Vector3 point =
+                origin + direction * detectionRange;
+
+            Gizmos.DrawLine(previousPoint, point);
+
+            previousPoint = point;
+        }
+
+        Gizmos.DrawLine(previousPoint, origin);
+
+        Gizmos.color = Color.red;
+        Gizmos.DrawWireSphere(
+            transform.position,
+            catchDistance
+        );
+    }
+}
