@@ -3504,6 +3504,124 @@ Tilemap:
     e31: 0
     e32: 0
     e33: 1
+--- !u!1 &1279097599
+GameObject:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 1279097600}
+  m_Layer: 0
+  m_Name: MonsterStairsToFirstFloor
+  m_TagString: Untagged
+  m_Icon: {fileID: 0}
+  m_NavMeshLayer: 0
+  m_StaticEditorFlags: 0
+  m_IsActive: 1
+--- !u!4 &1279097600
+Transform:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1279097599}
+  serializedVersion: 2
+  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
+  m_LocalPosition: {x: 10.5, y: -3, z: 0}
+  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_ConstrainProportionsScale: 0
+  m_Children: []
+  m_Father: {fileID: 0}
+  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+--- !u!1 &1312073278
+GameObject:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 1312073280}
+  - component: {fileID: 1312073279}
+  m_Layer: 0
+  m_Name: AstarPathfinding
+  m_TagString: Untagged
+  m_Icon: {fileID: 0}
+  m_NavMeshLayer: 0
+  m_StaticEditorFlags: 0
+  m_IsActive: 1
+--- !u!114 &1312073279
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1312073278}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 78396926cbbfc4ac3b48fc5fc34a87d1, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: AstarPathfindingProject::AstarPath
+  version: 1
+  data:
+    dataString: UEsDBBQAAAgIAACYn+sutpJacgIAACkFAAALACQAZ3JhcGgwLmpzb24KACAAAAAAAAEAGAAAgD7V3rGdAQCAPtXesZ0BAIA+1d6xnQF1VMFy2jAQ/RVG54axCQbcW2sI6SEJE9LJxRdhrbEGWfJIcoBk+PeuZBu7dHqyvLtvd9/blb4Il6aCzCq91pw9KQbk+4i4M/k26p2PcKJ7Jbf8E7qYd85s4YKoj3mlliu0hw5mVAlW8+yH3AsXHKCxljxXulyxPSTKWIPmnAoD6NLKOrRE09eInPBzFzvIGU+TuTt94ikORhc8ZiAt6D40GM+iOF6Es9mihUzHi2AxnUYtroHVMhO0rIA5Dj36fj6OukpNoER+bUwwnjhnpoTgpu2P2HPl+Se0MjWywwDGKfL1Td3jbwF8X1iXcQh+yXMDthVD0/OSa5StyUp+qkbLkppD09wHFbWrE04Wvq0m6dM//rvQu3Otyseubhi4Grbg2eGVnjNq7EDsoXnZNx56jY5UHOhOwHsB8lmttaolQ6fVtYPWBibL/vdKLSkgO/T2ptUbY10NRtYq3k3Wcbh49qdE8HLnpZ82hq1QXm+/EKBxOL+wYb8upk2BVtfFbwNvdD/cq9bxwLWx6GpZStfeTtXahZKV18yxqW2itAQ9zFCBpMKeN5jH3s7wxvd/1AN1V6it3vq6m3ED8eY+PghuXBt1vE7LFOr4BKZ4qa3gEnqpneMZhUqUlM2KDSl1sG2tc5oNYPuas793i8A8o5P4fhowvE5sMr/LWQDTOII8jnZRFoXELx+XyJOKTdNoKw+OTfbJJS5a97KM1ppWft2Zpsc1/yyV6SO5zNU20wDypclwbRw0FsGbyVaMo0BbsJZLP3DylRKhsgOw9Joo9UxXJ6tp2mdJScU/lHWWlCT+KUmJM1+XeaPhg8PRFe+SXcjlD1BLAwQUAAAICAAAmJ/raa473W0AAAB4AAAACQAkAG1ldGEuanNvbgoAIAAAAAAAAQAYAACAPtXesZ0BAIA+1d6xnQEAgD7V3rGdAatWKkstKs7Mz1OyUjDRM9IzNNdRUEovSizIKAaKGII4pZkpIHa0Uqp5cqKRpbGJQYqJiWmKkbluWopBqomlaWqapWmSabKpoVIsUH1JZUGqX2JuKkRPQGJJRlpmXkpmXrqee1FmijvIaKXYWgBQSwECLQAUAAAICAAAmJ/rLraSWnICAAApBQAACwAkAAAAAAAAAAAAAAAAAAAAZ3JhcGgwLmpzb24KACAAAAAAAAEAGAAAgD7V3rGdAQCAPtXesZ0BAIA+1d6xnQFQSwECLQAUAAAICAAAmJ/raa473W0AAAB4AAAACQAkAAAAAAAAAAAAAAC/AgAAbWV0YS5qc29uCgAgAAAAAAABABgAAIA+1d6xnQEAgD7V3rGdAQCAPtXesZ0BUEsFBgAAAAACAAIAuAAAAHcDAAAAAA==
+    upgradeData: 
+    file_cachedStartup: {fileID: 0}
+    data_cachedStartup: 
+    cacheStartup: 0
+  showNavGraphs: 1
+  showUnwalkableNodes: 1
+  debugMode: 0
+  debugFloor: 0
+  debugRoof: 1
+  manualDebugFloorRoof: 0
+  showSearchTree: 0
+  unwalkableNodeDebugSize: 0.3
+  logPathResults: 1
+  maxNearestNodeDistance: 100
+  scanOnStartup: 1
+  fullGetNearestSearch: 0
+  prioritizeGraphs: 0
+  prioritizeGraphsLimit: 1
+  colorSettings:
+    _SolidColor: {r: 0.11764706, g: 0.4, b: 0.7882353, a: 0.9}
+    _UnwalkableNode: {r: 1, g: 0, b: 0, a: 0.5}
+    _BoundsHandles: {r: 0.29, g: 0.454, b: 0.741, a: 0.9}
+    _ConnectionLowLerp: {r: 0, g: 1, b: 0, a: 0.5}
+    _ConnectionHighLerp: {r: 1, g: 0, b: 0, a: 0.5}
+    _MeshEdgeColor: {r: 0, g: 0, b: 0, a: 0.5}
+    _AreaColors:
+    - {r: 0, g: 0, b: 0, a: 0}
+  tagNames: []
+  heuristic: 2
+  heuristicScale: 1
+  threadCount: 1
+  maxFrameTime: 10
+  batchGraphUpdates: 0
+  graphUpdateBatchingInterval: 0.2
+  euclideanEmbedding:
+    mode: 0
+    seed: 0
+    pivotPointRoot: {fileID: 0}
+    spreadOutCount: 1
+  showGraphs: 1
+--- !u!4 &1312073280
+Transform:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1312073278}
+  serializedVersion: 2
+  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
+  m_LocalPosition: {x: -2.13615, y: -2.66, z: 0}
+  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_ConstrainProportionsScale: 0
+  m_Children: []
+  m_Father: {fileID: 0}
+  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
 --- !u!1001 &1341648578
 PrefabInstance:
   m_ObjectHideFlags: 0
@@ -3573,7 +3691,7 @@ GameObject:
   - component: {fileID: 1657414508}
   - component: {fileID: 1657414507}
   - component: {fileID: 1657414509}
-  m_Layer: 0
+  m_Layer: 7
   m_Name: Walls
   m_TagString: Untagged
   m_Icon: {fileID: 0}
@@ -16418,3 +16536,5 @@ SceneRoots:
   - {fileID: 1341648578}
   - {fileID: 213791329}
   - {fileID: 99208070}
+  - {fileID: 1312073280}
+  - {fileID: 1279097600}

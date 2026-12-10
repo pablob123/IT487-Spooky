@@ -55,17 +55,21 @@ public class PlayerManager : MonoBehaviour
     }
     private IEnumerator floorChange(string floor, Vector3 position)
     {
+        if (HouseMonsterManager.Instance != null)
+        {
+            HouseMonsterManager.Instance.OnPlayerChangedFloor(floor);
+        }
+
         AsyncOperation changefloor = SceneManager.LoadSceneAsync(floor);
 
         while (!changefloor.isDone)
         {
             yield return null;
         }
-        Debug.Log("e");
+
         GameObject currPlayer = GameObject.FindGameObjectWithTag("Player");
 
         currPlayer.transform.position = position;
-
 
         yield return null;
     }
