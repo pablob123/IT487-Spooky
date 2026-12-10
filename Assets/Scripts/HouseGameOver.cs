@@ -7,6 +7,8 @@ public class HouseGameOver : MonoBehaviour
 
     public bool isGameOver = false;
 
+    public static bool retryFromBreaker = false;
+
     public void TriggerGameOver()
     {
         if (isGameOver)
@@ -14,7 +16,6 @@ public class HouseGameOver : MonoBehaviour
 
         isGameOver = true;
 
-        // Find and lock the player
         GameObject player = GameObject.FindGameObjectWithTag("Player");
 
         if (player != null)
@@ -27,7 +28,6 @@ public class HouseGameOver : MonoBehaviour
                 interactor.enabled = false;
         }
 
-        // Stop dialogue from interfering with Game Over
         HouseDialogueManager dialogueManager =
             GetComponent<HouseDialogueManager>();
 
@@ -42,22 +42,25 @@ public class HouseGameOver : MonoBehaviour
                 dialogueManager.typingAudio.Stop();
         }
 
-        // Display Game Over
         gameOverPanel.SetActive(true);
     }
 
     public void RestartHouse()
     {
-        // Remove the persistent player
+        retryFromBreaker = BreakerInteraction.hasInspected;
+
+        if (HouseMonsterManager.Instance != null)
+        {
+            Destroy(HouseMonsterManager.Instance.gameObject);
+        }
+
         if (PlayerManager.Instance != null)
         {
             Destroy(PlayerManager.Instance.gameObject);
         }
 
-        // Remove the persistent HouseCanvas
         Destroy(gameObject);
 
-        // Reload the beginning of the house
         SceneManager.LoadScene("House");
     }
 }

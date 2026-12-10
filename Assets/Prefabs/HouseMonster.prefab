@@ -282,10 +282,10 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 9ee9111bcd5d4874bb3756fa5d981156, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::HouseMonsterAI
-  moveSpeed: 2.5
+  moveSpeed: 3.5
   roamRadius: 10
   minWaitTime: 0.5
-  maxWaitTime: 3
+  maxWaitTime: 2
   chaseSpeed: 4.5
   detectionRange: 7
   catchDistance: 1.2
@@ -346,7 +346,7 @@ MonoBehaviour:
   radius: 0.375
   height: 2
   canMove: 1
-  maxSpeed: 2.5
+  maxSpeed: 3.5
   gravity: {x: 0, y: 0, z: 0}
   groundMask:
     serializedVersion: 2

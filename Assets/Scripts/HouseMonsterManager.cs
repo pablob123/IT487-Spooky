@@ -20,8 +20,15 @@ public class HouseMonsterManager : MonoBehaviour
     public float maxOffscreenTime = 30f;
 
     [Header("Offscreen Movement")]
-    public float offscreenMoveSpeed = 2.5f;
+    public float offscreenMoveSpeed = 3.5f;
     public float offscreenRoamRadius = 10f;
+
+    [Header("Stair Pursuit")]
+    public float stairTransitionDelay = 1.5f;
+
+    private bool isFollowingPlayer = false;
+    private string pursuitFloor;
+    private float pursuitTimer;
 
     private GameObject currentMonster;
     private string arrivalPoint;
@@ -51,7 +58,47 @@ public class HouseMonsterManager : MonoBehaviour
         if (!monsterUnlocked)
             return;
 
-        string playerFloor = SceneManager.GetActiveScene().name;
+        // Process staircase pursuit
+        if (isFollowingPlayer)
+        {
+            pursuitTimer -= Time.deltaTime;
+
+            if (pursuitTimer <= 0f)
+            {
+                string previousFloor = monsterFloor;
+
+                if (currentMonster != null)
+                {
+                    currentMonster.SetActive(false);
+                    Destroy(currentMonster);
+                    currentMonster = null;
+                }
+
+                monsterFloor = pursuitFloor;
+
+                arrivalPoint = GetStairName(
+                    monsterFloor,
+                    previousFloor
+                );
+
+                hasSavedPosition = false;
+                offscreenElapsedTime = 0f;
+
+                isFollowingPlayer = false;
+
+                ResetTimer();
+
+                Debug.Log("Monster followed player to: "
+                    + monsterFloor);
+
+                SpawnMonster(true);
+            }
+
+            return;
+        }
+
+        string playerFloor =
+            SceneManager.GetActiveScene().name;
 
         if (playerFloor == monsterFloor)
             return;
@@ -71,7 +118,9 @@ public class HouseMonsterManager : MonoBehaviour
         if (currentMonster != null &&
             currentMonster.activeInHierarchy)
         {
-            lastMonsterPosition = currentMonster.transform.position;
+            lastMonsterPosition =
+                currentMonster.transform.position;
+
             hasSavedPosition = true;
         }
     }
@@ -87,31 +136,225 @@ public class HouseMonsterManager : MonoBehaviour
         offscreenElapsedTime = 0f;
         hasSavedPosition = false;
 
+        isFollowingPlayer = false;
+
         if (currentMonster != null)
+        {
+            HouseMonsterAI monsterAI =
+                currentMonster.GetComponent<HouseMonsterAI>();
+
+            if (monsterAI != null)
+                AssignStairDestination(monsterAI);
+
             currentMonster.SetActive(true);
+        }
 
         ResetTimer();
     }
 
-    public void ChangeMonsterFloor()
+    public void RestoreCheckpointMonster()
     {
+        monsterUnlocked = true;
+
+        monsterFloor = "House";
+        arrivalPoint = "MonsterStairsToBasement";
+
         if (currentMonster != null)
         {
+            currentMonster.SetActive(false);
+            Destroy(currentMonster);
+        }
+
+        currentMonster = null;
+
+        hasSavedPosition = false;
+        offscreenElapsedTime = 0f;
+
+        isFollowingPlayer = false;
+        pursuitFloor = null;
+        pursuitTimer = 0f;
+
+        ResetTimer();
+
+        SpawnMonster();
+
+        Debug.Log("Checkpoint restored: Monster on first floor.");
+    }
+
+    // Find the staircase connecting two floors
+    string GetStairName(string fromFloor, string toFloor)
+    {
+        if (fromFloor == "House Basement" &&
+            toFloor == "House")
+        {
+            return "MonsterStairsToFirstFloor";
+        }
+
+        if (fromFloor == "House" &&
+            toFloor == "House Basement")
+        {
+            return "MonsterStairsToBasement";
+        }
+
+        if (fromFloor == "House" &&
+            toFloor == "House Floor 2")
+        {
+            return "MonsterStairToSecondFloor";
+        }
+
+        if (fromFloor == "House Floor 2" &&
+            toFloor == "House")
+        {
+            return "MonsterStairsToFirstFloor";
+        }
+
+        return null;
+    }
+
+    // Randomly select an adjacent floor
+    string GetNextFloor()
+    {
+        if (monsterFloor == "House Basement")
+            return "House";
+
+        if (monsterFloor == "House Floor 2")
+            return "House";
+
+        if (monsterFloor == "House")
+        {
+            return Random.value < 0.5f
+                ? "House Basement"
+                : "House Floor 2";
+        }
+
+        return monsterFloor;
+    }
+
+    // Assign the monster's next staircase
+    void AssignStairDestination(HouseMonsterAI monsterAI)
+    {
+        string nextFloor = GetNextFloor();
+
+        string stairName = GetStairName(
+            monsterFloor,
+            nextFloor
+        );
+
+        if (stairName == null)
+            return;
+
+        GameObject stairs = GameObject.Find(stairName);
+
+        if (stairs != null)
+        {
+            monsterAI.stairDestination = stairs.transform;
+        }
+        else
+        {
+            Debug.LogWarning(
+                "Monster staircase not found: " + stairName
+            );
+        }
+    }
+
+    // Follow the player during a chase
+    public void OnPlayerChangedFloor(string destinationFloor)
+    {
+        if (!monsterUnlocked || currentMonster == null)
+            return;
+
+        HouseMonsterAI monsterAI =
+            currentMonster.GetComponent<HouseMonsterAI>();
+
+        if (monsterAI == null || !monsterAI.isChasing)
+            return;
+
+        string stairName = GetStairName(
+            monsterFloor,
+            destinationFloor
+        );
+
+        if (stairName == null)
+            return;
+
+        GameObject stairs = GameObject.Find(stairName);
+
+        if (stairs == null || AstarPath.active == null)
+            return;
+
+        ABPath path = ABPath.Construct(
+            currentMonster.transform.position,
+            stairs.transform.position,
+            null
+        );
+
+        AstarPath.StartPath(path);
+        path.BlockUntilCalculated();
+
+        if (path.error || path.vectorPath == null)
+            return;
+
+        float distance = 0f;
+
+        for (int i = 1; i < path.vectorPath.Count; i++)
+        {
+            distance += Vector3.Distance(
+                path.vectorPath[i - 1],
+                path.vectorPath[i]
+            );
+        }
+
+        pursuitTimer =
+            distance / Mathf.Max(monsterAI.chaseSpeed, 0.1f)
+            + stairTransitionDelay;
+
+        pursuitFloor = destinationFloor;
+        isFollowingPlayer = true;
+
+        Debug.Log("Monster is following player to: "
+            + pursuitFloor);
+
+        Debug.Log("Monster arrival in: "
+            + pursuitTimer + " seconds");
+    }
+
+    public void ChangeMonsterFloor()
+    {
+        string previousFloor = monsterFloor;
+        string nextFloor = GetNextFloor();
+
+        if (currentMonster != null)
+        {
+            HouseMonsterAI monsterAI =
+                currentMonster.GetComponent<HouseMonsterAI>();
+
+            if (monsterAI != null &&
+                monsterAI.stairDestination != null)
+            {
+                string stairName =
+                    monsterAI.stairDestination.name;
+
+                if (monsterFloor == "House")
+                {
+                    if (stairName == "MonsterStairsToBasement")
+                        nextFloor = "House Basement";
+
+                    else if (stairName == "MonsterStairToSecondFloor")
+                        nextFloor = "House Floor 2";
+                }
+            }
+
             currentMonster.SetActive(false);
             Destroy(currentMonster);
             currentMonster = null;
         }
 
-        if (monsterFloor == "House Basement")
-        {
-            monsterFloor = "House";
-            arrivalPoint = "MonsterStairsToBasement";
-        }
-        else if (monsterFloor == "House")
-        {
-            monsterFloor = "House Basement";
-            arrivalPoint = "MonsterStairsToFirstFloor";
-        }
+        monsterFloor = nextFloor;
+
+        arrivalPoint = GetStairName(
+            monsterFloor,
+            previousFloor
+        );
 
         hasSavedPosition = false;
         offscreenElapsedTime = 0f;
@@ -133,13 +376,13 @@ public class HouseMonsterManager : MonoBehaviour
 
         currentMonster = null;
 
-        if (monsterUnlocked)
+        if (monsterUnlocked && !isFollowingPlayer)
         {
             SpawnMonster();
         }
     }
 
-    void SpawnMonster()
+    void SpawnMonster(bool resumeChase = false)
     {
         if (!monsterUnlocked || currentMonster != null)
             return;
@@ -154,7 +397,10 @@ public class HouseMonsterManager : MonoBehaviour
 
         if (spawnPoint == null)
         {
-            Debug.LogWarning("Monster spawn point not found.");
+            Debug.LogWarning(
+                "Monster spawn point not found: " + arrivalPoint
+            );
+
             return;
         }
 
@@ -162,7 +408,8 @@ public class HouseMonsterManager : MonoBehaviour
             ? lastMonsterPosition
             : spawnPoint.transform.position;
 
-        spawnPosition = SimulateOffscreenMovement(spawnPosition);
+        spawnPosition =
+            SimulateOffscreenMovement(spawnPosition);
 
         currentMonster = Instantiate(
             monsterPrefab,
@@ -175,7 +422,9 @@ public class HouseMonsterManager : MonoBehaviour
 
         if (monsterAI != null)
         {
-            monsterAI.stairDestination = spawnPoint.transform;
+            AssignStairDestination(monsterAI);
+
+            monsterAI.resumeChaseOnSpawn = resumeChase;
         }
 
         currentMonster.SetActive(true);
@@ -213,7 +462,8 @@ public class HouseMonsterManager : MonoBehaviour
             if (remainingDistance <= 0f)
                 break;
 
-            List<GraphNode> validNodes = new List<GraphNode>();
+            List<GraphNode> validNodes =
+                new List<GraphNode>();
 
             AstarPath.active.data.GetNodes(node =>
             {
@@ -223,7 +473,8 @@ public class HouseMonsterManager : MonoBehaviour
                 if (node.Area != startNode.Area)
                     return;
 
-                Vector3 nodePosition = (Vector3)node.position;
+                Vector3 nodePosition =
+                    (Vector3)node.position;
 
                 float distance = Vector2.Distance(
                     position,
@@ -244,7 +495,8 @@ public class HouseMonsterManager : MonoBehaviour
                 Random.Range(0, validNodes.Count)
             ];
 
-            Vector3 destination = (Vector3)randomNode.position;
+            Vector3 destination =
+                (Vector3)randomNode.position;
 
             ABPath path = ABPath.Construct(
                 position,

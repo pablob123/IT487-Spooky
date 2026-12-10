@@ -1,3 +1,4 @@
+
 using System.Collections.Generic;
 using Pathfinding;
 using UnityEngine;
@@ -5,24 +6,32 @@ using UnityEngine;
 public class HouseMonsterAI : MonoBehaviour
 {
     [Header("Roaming")]
-    public float moveSpeed = 2.5f;
+
+    public float moveSpeed = 3.5f;
 
     public float roamRadius = 10f;
-    public float minWaitTime = 0.5f;
-    public float maxWaitTime = 3f;
+
+    public float minWaitTime = 0.25f;
+    public float maxWaitTime = 1.5f;
 
     [Header("Chase")]
     public float chaseSpeed = 4.5f;
-    public float detectionRange = 5f;
+
+    public float detectionRange = 7f;
+
     public float catchDistance = 0.6f;
     public LayerMask wallLayer;
 
     [Range(0f, 360f)]
-    public float visionAngle = 100f;
+
+    public float visionAngle = 120f;
 
     public float loseSightTime = 3f;
 
     public bool isChasing = false;
+
+    public bool resumeChaseOnSpawn = false;
+
     public GameObject chaseGlow;
 
     [Header("Vision Light")]
@@ -76,6 +85,21 @@ public class HouseMonsterAI : MonoBehaviour
         ResetFloorTravelTimer();
 
         PickRandomDestination();
+
+        if (resumeChaseOnSpawn && player != null)
+        {
+            isChasing = true;
+
+            lastSeenTime = Time.time;
+            lastKnownPosition = player.position;
+
+            ChasePlayer();
+
+            if (chaseGlow != null)
+                chaseGlow.SetActive(true);
+
+            resumeChaseOnSpawn = false;
+        }
     }
 
     void Update()
@@ -103,8 +127,13 @@ public class HouseMonsterAI : MonoBehaviour
 
         if (isChasing)
         {
-            if (!canSeePlayer &&
-                Time.time - lastSeenTime > loseSightTime)
+            if (player == null ||
+                (!canSeePlayer &&
+                Vector2.Distance(
+                    transform.position,
+                    player.position
+                ) > detectionRange &&
+                Time.time - lastSeenTime > loseSightTime))
             {
                 isChasing = false;
                 hasDestination = false;
@@ -120,8 +149,10 @@ public class HouseMonsterAI : MonoBehaviour
 
                 if (canSeePlayer &&
                     houseGameOver != null &&
-                    Vector2.Distance(transform.position,
-                    player.position) <= catchDistance)
+                    Vector2.Distance(
+                        transform.position,
+                        player.position
+                    ) <= catchDistance)
                 {
                     isChasing = false;
                     ai.isStopped = true;
@@ -220,7 +251,6 @@ public class HouseMonsterAI : MonoBehaviour
             );
         }
     }
-    
 
     void UpdateFacingDirection()
     {
@@ -283,7 +313,14 @@ public class HouseMonsterAI : MonoBehaviour
     {
         ai.isStopped = false;
         ai.maxSpeed = chaseSpeed;
-        ai.destination = lastKnownPosition;
+        if (player != null)
+        {
+            ai.destination = player.position;
+        }
+        else
+        {
+            ai.destination = lastKnownPosition;
+        }
 
         isWaiting = false;
         hasDestination = false;
@@ -318,6 +355,7 @@ public class HouseMonsterAI : MonoBehaviour
             ai.isStopped = true;
 
             isWaiting = true;
+
             waitTimer = Random.Range(
                 minWaitTime,
                 maxWaitTime
@@ -331,8 +369,10 @@ public class HouseMonsterAI : MonoBehaviour
             return;
 
         GraphNode currentNode = AstarPath.active
-            .GetNearest(transform.position,
-            NNConstraint.Default).node;
+            .GetNearest(
+                transform.position,
+                NNConstraint.Default
+            ).node;
 
         if (currentNode == null)
             return;
@@ -387,7 +427,6 @@ public class HouseMonsterAI : MonoBehaviour
         Gizmos.color = Color.yellow;
 
         Vector3 origin = transform.position;
-
         Vector3 previousPoint = origin;
 
         int segments = 30;
@@ -415,6 +454,7 @@ public class HouseMonsterAI : MonoBehaviour
         Gizmos.DrawLine(previousPoint, origin);
 
         Gizmos.color = Color.red;
+
         Gizmos.DrawWireSphere(
             transform.position,
             catchDistance

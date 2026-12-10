@@ -1,3 +1,4 @@
+
 using UnityEngine;
 using TMPro;
 using System.Collections;
@@ -64,18 +65,118 @@ public class HouseDialogueManager : MonoBehaviour
         dialoguePanel.SetActive(false);
         objectiveText.SetActive(false);
 
+        if (HouseGameOver.retryFromBreaker)
+        {
+            HouseGameOver.retryFromBreaker = false;
+
+            StartCoroutine(RestoreBreakerCheckpoint());
+
+            return;
+        }
+
         StartDialogue(openingDialogue);
     }
+
+    IEnumerator RestoreBreakerCheckpoint()
+    {
+        BedInteraction.hasSlept = true;
+        KitchenTrigger.powerOut = true;
+        BreakerInteraction.hasInspected = true;
+        BreakerScare.hasPlayed = true;
+
+        BreakerInteraction.hasRepaired = false;
+        FlashlightPickup.hasFuse = false;
+
+        openingFinished = true;
+
+        playerMovement.isMovementLocked = true;
+
+        yield return null;
+
+        PlayerManager.Instance.floorChange(
+            "House Basement", 2
+        );
+
+        while (UnityEngine.SceneManagement.SceneManager
+            .GetActiveScene().name != "House Basement")
+        {
+            yield return null;
+        }
+
+        yield return null;
+        yield return null;
+
+        // Restore darkness
+        GameObject houseLight = GameObject.Find("HouseLight");
+
+        if (houseLight != null)
+        {
+            houseLight.GetComponent<
+                UnityEngine.Rendering.Universal.Light2D>()
+                .intensity = 0.05f;
+        }
+
+        GameObject player =
+            GameObject.FindGameObjectWithTag("Player");
+
+        if (player != null)
+        {
+            playerMovement =
+                player.GetComponent<PlayerMovement>();
+
+            Transform playerLight =
+                player.transform.Find("PlayerLight");
+
+            if (playerLight != null)
+                playerLight.gameObject.SetActive(true);
+
+            FlashlightController flashlight =
+                player.GetComponentInChildren<
+                    FlashlightController>(true);
+
+            if (flashlight != null)
+                flashlight.hasFlashlight = false;
+
+            Interactor interactor =
+                player.GetComponent<Interactor>();
+
+            if (interactor != null)
+                interactor.enabled = true;
+
+            playerMovement.isMovementLocked = false;
+        }
+
+        // Restore the objective
+        objectiveText.GetComponent<TMP_Text>().text =
+            "Objective: Find a replacement fuse in the office";
+
+        objectiveText.SetActive(true);
+
+        // CHANGED: Monster starts on the first floor
+        // instead of the basement after retrying
+        if (HouseMonsterManager.Instance != null)
+        {
+            HouseMonsterManager.Instance
+                .RestoreCheckpointMonster();
+        }
+    }
+
     public void StartWakeUpDialogue()
     {
         wakingUp = true;
         StartDialogue(wakeUpDialogue);
     }
 
-    public void StartDialogue(string[] lines, bool freezePlayer = true)
+    public void StartDialogue(
+        string[] lines,
+        bool freezePlayer = true)
     {
-        if (dialoguePanel.activeSelf || lines == null || lines.Length == 0)
+        if (dialoguePanel.activeSelf ||
+            lines == null ||
+            lines.Length == 0)
+        {
             return;
+        }
 
         currentDialogue = lines;
         currentLine = 0;
@@ -85,6 +186,7 @@ public class HouseDialogueManager : MonoBehaviour
             playerMovement.isMovementLocked = true;
 
         dialoguePanel.SetActive(true);
+
         typingCoroutine = StartCoroutine(TypeDialogue());
     }
 
@@ -98,9 +200,13 @@ public class HouseDialogueManager : MonoBehaviour
             if (isTyping)
             {
                 StopCoroutine(typingCoroutine);
-                dialogueText.text = currentDialogue[currentLine];
+
+                dialogueText.text =
+                    currentDialogue[currentLine];
+
                 isTyping = false;
                 typingAudio.Stop();
+
                 return;
             }
 
@@ -108,7 +214,8 @@ public class HouseDialogueManager : MonoBehaviour
 
             if (currentLine < currentDialogue.Length)
             {
-                typingCoroutine = StartCoroutine(TypeDialogue());
+                typingCoroutine =
+                    StartCoroutine(TypeDialogue());
             }
             else
             {
@@ -127,7 +234,8 @@ public class HouseDialogueManager : MonoBehaviour
 
                     objectiveText.SetActive(true);
 
-                    playerMovement.GetComponent<Interactor>().enabled = true;
+                    playerMovement.GetComponent<Interactor>()
+                        .enabled = true;
 
                     wakingUp = false;
                 }

@@ -18424,9 +18424,9 @@ MonoBehaviour:
   m_OnClick:
     m_PersistentCalls:
       m_Calls:
-      - m_Target: {fileID: 923314363}
-        m_TargetAssemblyTypeName: RestartGame, Assembly-CSharp
-        m_MethodName: 
+      - m_Target: {fileID: 923314370}
+        m_TargetAssemblyTypeName: HouseGameOver, Assembly-CSharp
+        m_MethodName: RestartHouse
         m_Mode: 1
         m_Arguments:
           m_ObjectArgument: {fileID: 0}
@@ -18623,6 +18623,7 @@ RectTransform:
   - {fileID: 798050303}
   - {fileID: 524776763}
   - {fileID: 1065545954}
+  - {fileID: 1329866485}
   m_Father: {fileID: 0}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
   m_AnchorMin: {x: 0, y: 0}
@@ -24192,6 +24193,9 @@ MonoBehaviour:
   monsterFloor: House Basement
   minOffscreenTime: 20
   maxOffscreenTime: 45
+  offscreenMoveSpeed: 3.5
+  offscreenRoamRadius: 10
+  stairTransitionDelay: 1.5
 --- !u!1 &1329866482
 GameObject:
   m_ObjectHideFlags: 0
@@ -24264,12 +24268,12 @@ Transform:
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 1329866482}
   serializedVersion: 2
-  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
-  m_LocalPosition: {x: 0, y: 0, z: 0}
+  m_LocalRotation: {x: -0, y: -0, z: -0, w: 1}
+  m_LocalPosition: {x: -249.50002, y: -346.25, z: 0}
   m_LocalScale: {x: 1, y: 1, z: 1}
   m_ConstrainProportionsScale: 0
   m_Children: []
-  m_Father: {fileID: 0}
+  m_Father: {fileID: 923314367}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
 --- !u!1 &1336796594
 GameObject:
@@ -25711,7 +25715,6 @@ SceneRoots:
   - {fileID: 3914722596813643038}
   - {fileID: 1618083304}
   - {fileID: 923314367}
-  - {fileID: 1329866485}
   - {fileID: 1247654457}
   - {fileID: 1957706458483451363}
   - {fileID: 8917662202455836962}
