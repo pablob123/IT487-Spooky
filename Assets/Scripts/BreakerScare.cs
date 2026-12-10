@@ -1,4 +1,3 @@
-
 using UnityEngine;
 using System.Collections;
 
@@ -27,7 +26,9 @@ public class BreakerScare : MonoBehaviour
 
     IEnumerator ScareSequence()
     {
-        yield return new WaitForSeconds(Random.Range(minDelay, maxDelay));
+        yield return new WaitForSeconds(
+            Random.Range(minDelay, maxDelay)
+        );
 
         monster.transform.position = startPoint.position;
         monster.SetActive(true);
@@ -48,7 +49,14 @@ public class BreakerScare : MonoBehaviour
         }
 
         monster.SetActive(false);
-        if (houseMonster != null)
+
+        if (HouseMonsterManager.Instance != null)
+        {
+            HouseMonsterManager.Instance.UnlockMonster(
+                houseMonster
+            );
+        }
+        else if (houseMonster != null)
         {
             houseMonster.SetActive(true);
         }

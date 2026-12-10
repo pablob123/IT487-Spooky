@@ -1,7 +1,5 @@
 using System.Collections.Generic;
-using System.IO;
 using Pathfinding;
-using UnityEditor.ShaderGraph.Internal;
 using UnityEngine;
 
 public class HouseMonsterAI : MonoBehaviour
@@ -27,9 +25,17 @@ public class HouseMonsterAI : MonoBehaviour
     public bool isChasing = false;
     public GameObject chaseGlow;
 
-    // NEW: Directional vision light
     [Header("Vision Light")]
     public Transform visionLight;
+
+    [Header("Floor Travel")]
+    public Transform stairDestination;
+    public float minRoamTime = 10f;
+    public float maxRoamTime = 20f;
+    public float stairReachDistance = 0.3f;
+    public bool isGoingToStairs = false;
+
+    private float floorTravelTimer;
 
     private HouseGameOver houseGameOver;
     private Transform player;
@@ -65,8 +71,9 @@ public class HouseMonsterAI : MonoBehaviour
 
         ai.maxSpeed = moveSpeed;
 
-        // NEW: Set the initial vision light direction
         UpdateVisionLight();
+
+        ResetFloorTravelTimer();
 
         PickRandomDestination();
     }
@@ -81,8 +88,6 @@ public class HouseMonsterAI : MonoBehaviour
         }
 
         UpdateFacingDirection();
-
-        // NEW: Rotate the vision light
         UpdateVisionLight();
 
         bool canSeePlayer = CanSeePlayer();
@@ -92,6 +97,8 @@ public class HouseMonsterAI : MonoBehaviour
             isChasing = true;
             lastSeenTime = Time.time;
             lastKnownPosition = player.position;
+
+            isGoingToStairs = false;
         }
 
         if (isChasing)
@@ -102,6 +109,8 @@ public class HouseMonsterAI : MonoBehaviour
                 isChasing = false;
                 hasDestination = false;
                 isWaiting = false;
+
+                ResetFloorTravelTimer();
 
                 PickRandomDestination();
             }
@@ -125,14 +134,93 @@ public class HouseMonsterAI : MonoBehaviour
                 }
             }
         }
+        else if (isGoingToStairs)
+        {
+            MoveToStairs();
+        }
         else
         {
-            Roam();
+            floorTravelTimer -= Time.deltaTime;
+
+            if (floorTravelTimer <= 0f &&
+                stairDestination != null)
+            {
+                StartStairTravel();
+            }
+            else
+            {
+                Roam();
+            }
         }
 
         if (chaseGlow != null)
             chaseGlow.SetActive(isChasing);
     }
+
+    void ResetFloorTravelTimer()
+    {
+        floorTravelTimer = Random.Range(
+            minRoamTime,
+            maxRoamTime
+        );
+    }
+
+    void StartStairTravel()
+    {
+        isGoingToStairs = true;
+        isWaiting = false;
+        hasDestination = false;
+
+        ai.maxSpeed = moveSpeed;
+        ai.isStopped = false;
+
+        ai.destination = stairDestination.position;
+        ai.SearchPath();
+
+        Debug.Log("Monster is heading toward the stairs.");
+    }
+
+    void MoveToStairs()
+    {
+        float distance = Vector2.Distance(
+            transform.position,
+            stairDestination.position
+        );
+
+        if (!ai.pathPending &&
+            distance <= stairReachDistance)
+        {
+            ai.isStopped = true;
+            isGoingToStairs = false;
+
+            Debug.Log("Monster reached the stairs.");
+
+            if (HouseMonsterManager.Instance != null)
+            {
+                HouseMonsterManager.Instance.ChangeMonsterFloor();
+            }
+            else
+            {
+                gameObject.SetActive(false);
+            }
+
+            return;
+        }
+
+        if (!ai.pathPending &&
+            (!ai.hasPath || ai.reachedEndOfPath))
+        {
+            isGoingToStairs = false;
+
+            ResetFloorTravelTimer();
+            PickRandomDestination();
+
+            Debug.LogWarning(
+                "Monster could not reach the stairs."
+            );
+        }
+    }
+    
 
     void UpdateFacingDirection()
     {
@@ -144,7 +232,6 @@ public class HouseMonsterAI : MonoBehaviour
         }
     }
 
-    // NEW: Keep the vision light facing the movement direction
     void UpdateVisionLight()
     {
         if (visionLight == null)
@@ -332,5 +419,15 @@ public class HouseMonsterAI : MonoBehaviour
             transform.position,
             catchDistance
         );
+
+        if (stairDestination != null)
+        {
+            Gizmos.color = Color.cyan;
+
+            Gizmos.DrawWireSphere(
+                stairDestination.position,
+                stairReachDistance
+            );
+        }
     }
 }
