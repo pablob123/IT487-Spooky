@@ -59,6 +59,9 @@ public class HouseMonsterAI : MonoBehaviour
     private bool isWaiting;
     private bool hasDestination;
 
+    private bool faceRight = false;
+    private Animator _animator;
+
     void Awake()
     {
         ai = GetComponent<AIPath>();
@@ -66,6 +69,7 @@ public class HouseMonsterAI : MonoBehaviour
 
     void Start()
     {
+        _animator = GetComponent<Animator>();
         GameObject playerObject =
             GameObject.FindGameObjectWithTag("Player");
 
@@ -305,7 +309,7 @@ public class HouseMonsterAI : MonoBehaviour
             player.position,
             wallLayer
         );
-
+        animationPlayer(directionToPlayer);
         return hit.collider == null;
     }
 
@@ -468,6 +472,42 @@ public class HouseMonsterAI : MonoBehaviour
                 stairDestination.position,
                 stairReachDistance
             );
+        }
+    }
+    public void animationPlayer(Vector2 enemyMove)
+    {
+        if (enemyMove.x > 0)
+        {
+            faceRight = true;
+            _animator.Play("EnemyWalkRight");
+        }
+
+        else if (enemyMove.x < 0)
+        {
+            faceRight = false;
+            _animator.Play("EnemyWalkLeft");
+        }
+
+        else if (enemyMove.y != 0 && enemyMove.x == 0)
+        {
+            if (faceRight == false)
+            {
+                _animator.Play("EnemyWalkLeft");
+            }
+            else if (faceRight == true)
+            {
+                _animator.Play("EnemyWalkRight");
+            }
+        }
+
+        else if (enemyMove.x == 0 && faceRight == true)
+        {
+            _animator.Play("EnemyIdleRight");
+        }
+
+        else if (enemyMove.x == 0 && faceRight == false)
+        {
+            _animator.Play("EnemyIdleLeft");
         }
     }
 }
