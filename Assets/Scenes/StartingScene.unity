@@ -2647,7 +2647,7 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::Door
   _prompt: E to Open With Key
-  endPanel: {fileID: 0}
+  endPanel: {fileID: 1375366786}
   Enemy: {fileID: 1711597494}
   inventory: {fileID: 370652318}
 --- !u!61 &1042239020
@@ -17332,7 +17332,7 @@ GameObject:
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
   m_StaticEditorFlags: 0
-  m_IsActive: 1
+  m_IsActive: 0
 --- !u!224 &1392157956
 RectTransform:
   m_ObjectHideFlags: 0
@@ -18098,6 +18098,7 @@ GameObject:
   - component: {fileID: 1711597496}
   - component: {fileID: 1711597495}
   - component: {fileID: 1711597500}
+  - component: {fileID: 1711597501}
   m_Layer: 0
   m_Name: Enemy
   m_TagString: Untagged
@@ -18382,6 +18383,28 @@ AudioSource:
     m_PreInfinity: 2
     m_PostInfinity: 2
     m_RotationOrder: 4
+--- !u!95 &1711597501
+Animator:
+  serializedVersion: 7
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1711597494}
+  m_Enabled: 1
+  m_Avatar: {fileID: 0}
+  m_Controller: {fileID: 9100000, guid: 1096e5b6fa7260946a8d6dc0c2995779, type: 2}
+  m_CullingMode: 0
+  m_UpdateMode: 0
+  m_ApplyRootMotion: 0
+  m_LinearVelocityBlending: 0
+  m_StabilizeFeet: 0
+  m_AnimatePhysics: 0
+  m_WarningMessage: 
+  m_HasTransformHierarchy: 1
+  m_AllowConstantClipSamplingOptimization: 1
+  m_KeepAnimatorStateOnDisable: 0
+  m_WriteDefaultValuesOnDisable: 0
 --- !u!1 &1756483825
 GameObject:
   m_ObjectHideFlags: 0

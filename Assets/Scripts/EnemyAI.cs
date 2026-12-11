@@ -29,6 +29,9 @@ public class EnemyAI : MonoBehaviour
 
     public bool forcedChase = false;
 
+    private bool faceRight = false;
+    private Animator _animator;
+
     void Awake()
     {
         rb = GetComponent<Rigidbody2D>();
@@ -36,6 +39,7 @@ public class EnemyAI : MonoBehaviour
 
     void Start()
     {
+        _animator = GetComponent<Animator>();
         playerMovement = player.GetComponent<PlayerMovement>();
         gameOverPanel.SetActive(false);
 
@@ -111,6 +115,7 @@ public class EnemyAI : MonoBehaviour
                 player.position,
                 chaseSpeed * Time.fixedDeltaTime
             );
+            animationPlayer(newPosition);
         }
         else
         {
@@ -135,6 +140,7 @@ public class EnemyAI : MonoBehaviour
             {
                 ChooseRandomPoint();
             }
+            animationPlayer(newPosition);
         }
 
         rb.MovePosition(newPosition);
@@ -161,5 +167,42 @@ public class EnemyAI : MonoBehaviour
             chaseMusic.Play();
 
         Debug.Log("MONSTER AMBUSH ACTIVATED!");
+    }
+
+    public void animationPlayer(Vector2 enemyMove)
+    {
+        if (enemyMove.x > 0)
+        {
+            faceRight = true;
+            _animator.Play("EnemyWalkRight");
+        }
+
+        else if (enemyMove.x < 0)
+        {
+            faceRight = false;
+            _animator.Play("EnemyWalkLeft");
+        }
+
+        else if (enemyMove.y != 0 && enemyMove.x == 0)
+        {
+            if (faceRight == false)
+            {
+                _animator.Play("EnemyWalkLeft");
+            }
+            else if (faceRight == true)
+            {
+                _animator.Play("EnemyWalkRight");
+            }
+        }
+
+        else if (enemyMove.x == 0 && faceRight == true)
+        {
+            _animator.Play("EnemyIdleRight");
+        }
+
+        else if (enemyMove.x == 0 && faceRight == false)
+        {
+            _animator.Play("EnemyIdleLeft");
+        }
     }
 }
