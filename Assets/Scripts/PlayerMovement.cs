@@ -3,7 +3,9 @@ using UnityEngine;
 
 public class PlayerMovement : MonoBehaviour
 {
+    public float currentMoveSpeed;
     public float moveSpeed = 5f;
+    public float sneakMoveSpeed = 3f;
 
     Rigidbody2D rb;
     Vector2 currentInput;
@@ -24,10 +26,17 @@ public class PlayerMovement : MonoBehaviour
     private Animator _animator;
     private bool faceRight = false;
 
+    public EnemyAI outsideMonster;
+    public HouseMonsterAI houseMonster;
+
+
+
     void Start()
     {
         rb = GetComponent<Rigidbody2D>();
         _animator = GetComponent<Animator>();
+
+        currentMoveSpeed = moveSpeed;
 
         footsteps.clip = normalWalking;
         footsteps.loop = true;
@@ -39,6 +48,8 @@ public class PlayerMovement : MonoBehaviour
 
     void Update()
     {
+        outsideMonster = FindAnyObjectByType<EnemyAI>(FindObjectsInactive.Include);
+        houseMonster = FindAnyObjectByType<HouseMonsterAI>(FindObjectsInactive.Include); //I know this is bad practice I dont what else to do though - Justice
         if (isAutoWalking)
         {
             Vector2 direction = (Vector2)autoWalkTarget.position - rb.position;
@@ -60,7 +71,30 @@ public class PlayerMovement : MonoBehaviour
         else if (!isMovementLocked)
         {
             currentInput = GetInput();
-            rb.linearVelocity = currentInput * moveSpeed;
+            rb.linearVelocity = currentInput * currentMoveSpeed;
+            if(Input.GetKey(KeyCode.LeftShift))
+            {
+                if(outsideMonster != null)
+                {
+                    outsideMonster.currentDetectionRange = outsideMonster.sneakDetectionRange;
+                }
+                if(houseMonster != null)
+                {
+                    houseMonster.currentDetectionRange = houseMonster.sneakDetectionRange;
+                }
+                currentMoveSpeed = sneakMoveSpeed;
+            }
+            else{
+                if(outsideMonster != null)
+                {
+                    outsideMonster.currentDetectionRange = outsideMonster.detectionRange;
+                }
+                if(houseMonster != null)
+                {
+                    houseMonster.currentDetectionRange = houseMonster.detectionRange;
+                }
+                currentMoveSpeed = moveSpeed;
+            }
             playerAnim(currentInput);
             
         }
