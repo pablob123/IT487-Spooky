@@ -6,6 +6,8 @@ public class EnemyAI : MonoBehaviour
     public float moveSpeed = 2f;
 
     public Transform player;
+    public float currentDetectionRange;
+    public float sneakDetectionRange = 2f;
     public float detectionRange = 4f;
     public float chaseSpeed = 4f;
 
@@ -42,6 +44,7 @@ public class EnemyAI : MonoBehaviour
         _animator = GetComponent<Animator>();
         playerMovement = player.GetComponent<PlayerMovement>();
         gameOverPanel.SetActive(false);
+        currentDetectionRange = detectionRange;
 
         ChooseRandomPoint();
     }
@@ -97,7 +100,7 @@ public class EnemyAI : MonoBehaviour
 
         Vector2 newPosition;
 
-        if (distance <= detectionRange || forcedChase)
+        if (distance <= currentDetectionRange || forcedChase)
         {
             isChasing = true;
 

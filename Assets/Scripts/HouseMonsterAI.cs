@@ -17,6 +17,8 @@ public class HouseMonsterAI : MonoBehaviour
     [Header("Chase")]
     public float chaseSpeed = 4.5f;
 
+    public float currentDetectionRange;
+    public float sneakDetectionRange = 5f;
     public float detectionRange = 7f;
 
     public float catchDistance = 0.6f;
@@ -69,6 +71,7 @@ public class HouseMonsterAI : MonoBehaviour
 
     void Start()
     {
+        currentDetectionRange = detectionRange;
         _animator = GetComponent<Animator>();
         GameObject playerObject =
             GameObject.FindGameObjectWithTag("Player");
@@ -136,7 +139,7 @@ public class HouseMonsterAI : MonoBehaviour
                 Vector2.Distance(
                     transform.position,
                     player.position
-                ) > detectionRange &&
+                ) > currentDetectionRange &&
                 Time.time - lastSeenTime > loseSightTime))
             {
                 isChasing = false;
@@ -290,7 +293,7 @@ public class HouseMonsterAI : MonoBehaviour
 
         float distance = directionToPlayer.magnitude;
 
-        if (distance > detectionRange)
+        if (distance > currentDetectionRange)
             return false;
 
         if (!isChasing)
@@ -448,7 +451,7 @@ public class HouseMonsterAI : MonoBehaviour
                 * facingDirection;
 
             Vector3 point =
-                origin + direction * detectionRange;
+                origin + direction * currentDetectionRange;
 
             Gizmos.DrawLine(previousPoint, point);
 
