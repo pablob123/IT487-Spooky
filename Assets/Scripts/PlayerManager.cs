@@ -52,6 +52,16 @@ public class PlayerManager : MonoBehaviour
                 position = new Vector3(0.25f, 12f, 0f);
                 StartCoroutine(floorChange(floor, position));
             }
+            else if (floorVal == 4)
+            {
+                position = new Vector3(7.7f, 3f, 0f);
+                StartCoroutine(floorChange(floor, position));
+            }
+            else if (floorVal == 5)
+            {
+                position = new Vector3(12.3f, 0.17f, 0f);
+                StartCoroutine(floorChange(floor, position));
+            }
     }
     private IEnumerator floorChange(string floor, Vector3 position)
     {
