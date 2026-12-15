@@ -17,42 +17,50 @@ public class Interactor : MonoBehaviour
 
    private IInteractable interactable;
 
-   private void Update()
-   {
-        _numFoundColliders = Physics2D.OverlapCircleNonAlloc(_interactionPoint.position, _interactionPointRadius, _colliders, _interactableMask);
+    private void Update()
+    {
+        _numFoundColliders = Physics2D.OverlapCircleNonAlloc(
+            _interactionPoint.position,
+            _interactionPointRadius,
+            _colliders,
+            _interactableMask);
 
-        if(_numFoundColliders > 0)
+        if (_numFoundColliders > 0)
         {
             interactable = _colliders[0].GetComponent<IInteractable>();
 
-            if(!_interactionPromptUI.isDisplayed)
+            if (interactable == null ||
+                string.IsNullOrEmpty(interactable.InteractionPrompt))
             {
-                _interactionPromptUI.SetUp(interactable.InteractionPrompt);
+                if (_interactionPromptUI.isDisplayed)
+                    _interactionPromptUI.Close();
+
+                return;
             }
 
-            if(Input.GetKeyDown(KeyCode.E))
+            _interactionPromptUI.SetUp(interactable.InteractionPrompt);
+
+            if (Input.GetKeyDown(KeyCode.E))
             {
                 interactable.Interact(this);
                 Debug.Log("key pressed");
             }
-            else if(Input.GetKey(KeyCode.E))
+            else if (Input.GetKey(KeyCode.E))
             {
                 interactable.HoldInteract(this);
             }
         }
         else
         {
-            if(interactable != null)
+            if (interactable != null)
                 interactable = null;
-            
-            if(_interactionPromptUI.isDisplayed)
+
+            if (_interactionPromptUI.isDisplayed)
                 _interactionPromptUI.Close();
         }
+    }
 
-
-   }
-
-   public void SetFacingDirection(Vector2 direction)
+    public void SetFacingDirection(Vector2 direction)
    {
         if(direction != Vector2.zero)
         {

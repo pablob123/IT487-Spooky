@@ -22,6 +22,8 @@ public class HouseMonsterAI : MonoBehaviour
     public float detectionRange = 7f;
 
     public float catchDistance = 0.6f;
+    public float attackRecoveryTime = 1.5f;
+    private float recoveryTimer = 0f;
     public LayerMask wallLayer;
 
     [Range(0f, 360f)]
@@ -118,6 +120,13 @@ public class HouseMonsterAI : MonoBehaviour
             return;
         }
 
+        if (recoveryTimer > 0f)
+        {
+            recoveryTimer -= Time.deltaTime;
+            ai.isStopped = true;
+            return;
+        }
+
         UpdateFacingDirection();
         UpdateVisionLight();
 
@@ -161,6 +170,23 @@ public class HouseMonsterAI : MonoBehaviour
                         player.position
                     ) <= catchDistance)
                 {
+                    PlayerHealth playerHealth =
+                        player.GetComponent<PlayerHealth>();
+
+                    if (playerHealth != null)
+                    {
+                        if (playerHealth.isInvincible)
+                            return;
+
+                        if (!playerHealth.TakeDamage())
+                        {
+                            recoveryTimer = attackRecoveryTime;
+                            ai.isStopped = true;
+                            animationPlayer(Vector2.zero);
+                            return;
+                        }
+                    }
+
                     isChasing = false;
                     ai.isStopped = true;
 

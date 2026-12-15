@@ -14,6 +14,8 @@ public class EnemyAI : MonoBehaviour
     public float warningRange = 8f;
 
     public float catchDistance = 0.6f;
+    public float attackRecoveryTime = 1.5f;
+    private float recoveryTimer = 0f;
     private bool playerCaught = false;
 
     private Transform targetPoint;
@@ -61,12 +63,31 @@ public class EnemyAI : MonoBehaviour
 
     void FixedUpdate()
     {
-        if (playerCaught)
+        if (recoveryTimer > 0f)
+        {
+            recoveryTimer -= Time.fixedDeltaTime;
+            rb.linearVelocity = Vector2.zero;
             return;
-
+        }
         if (player != null &&
             Vector2.Distance(rb.position, player.position) <= catchDistance)
         {
+            PlayerHealth playerHealth = player.GetComponent<PlayerHealth>();
+
+            if (playerHealth != null)
+            {
+                if (playerHealth.isInvincible)
+                    return;
+
+                if (!playerHealth.TakeDamage())
+                {
+                    recoveryTimer = attackRecoveryTime;
+                    rb.linearVelocity = Vector2.zero;
+                    animationPlayer(Vector2.zero);
+                    return;
+                }
+            }
+
             playerCaught = true;
 
             Debug.Log("GAME OVER! PLAYER GOT TOUCHED!");
