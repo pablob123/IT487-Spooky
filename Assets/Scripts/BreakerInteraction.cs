@@ -6,7 +6,9 @@ using System.Collections;
 public class BreakerInteraction : MonoBehaviour, IInteractable
 {
     public string InteractionPrompt =>
-        FlashlightPickup.hasFuse ? "E to Repair" : "E to Inspect";
+        !KitchenTrigger.powerOut || hasRepaired ? "" :
+        FlashlightPickup.hasFuse ? "E to Repair" :
+        hasInspected ? "" : "E to Inspect";
 
     public static bool hasInspected = false;
 

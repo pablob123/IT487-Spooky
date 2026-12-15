@@ -16845,6 +16845,9 @@ PrefabInstance:
     - targetCorrespondingSourceObject: {fileID: 5653641576037364747, guid: dd4f5c5342e4b3d49bdfe5a779f09513, type: 3}
       insertIndex: -1
       addedObject: {fileID: 1281178612}
+    - targetCorrespondingSourceObject: {fileID: 5653641576037364747, guid: dd4f5c5342e4b3d49bdfe5a779f09513, type: 3}
+      insertIndex: -1
+      addedObject: {fileID: 1281178613}
   m_SourcePrefab: {fileID: 100100000, guid: dd4f5c5342e4b3d49bdfe5a779f09513, type: 3}
 --- !u!1 &1281178603 stripped
 GameObject:
@@ -17030,6 +17033,22 @@ Animator:
   m_AllowConstantClipSamplingOptimization: 1
   m_KeepAnimatorStateOnDisable: 0
   m_WriteDefaultValuesOnDisable: 0
+--- !u!114 &1281178613
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1281178603}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: a9abb870d2e690e41bfbd8f5c1ed66ed, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::PlayerHealth
+  maxHealth: 3
+  currentHealth: 0
+  invincibilityTime: 2
+  isInvincible: 0
 --- !u!1 &1309477613
 GameObject:
   m_ObjectHideFlags: 0
@@ -18128,10 +18147,13 @@ MonoBehaviour:
   - {fileID: 1683801310}
   moveSpeed: 3.25
   player: {fileID: 1281178605}
+  currentDetectionRange: 0
+  sneakDetectionRange: 2
   detectionRange: 6
   chaseSpeed: 4.5
   warningRange: 10
   catchDistance: 2
+  attackRecoveryTime: 0.5
   gameOverPanel: {fileID: 1392157955}
   chaseMusic: {fileID: 1711597500}
   gameOverMusic: {fileID: 0}
@@ -40394,7 +40416,7 @@ PrefabInstance:
       objectReference: {fileID: 0}
     - target: {fileID: 5651891517797868832, guid: 16fbdc26bb81c0c4290e872826d99359, type: 3}
       propertyPath: m_SortingOrder
-      value: 21
+      value: 2
       objectReference: {fileID: 0}
     - target: {fileID: 6497151756834154600, guid: 16fbdc26bb81c0c4290e872826d99359, type: 3}
       propertyPath: m_LocalPosition.x

@@ -16305,11 +16305,11 @@ PrefabInstance:
       objectReference: {fileID: 0}
     - target: {fileID: 8990552169470402941, guid: 520d3e8a178f56445bbd16480686eef2, type: 3}
       propertyPath: m_LocalPosition.x
-      value: 13.532
+      value: 15.21
       objectReference: {fileID: 0}
     - target: {fileID: 8990552169470402941, guid: 520d3e8a178f56445bbd16480686eef2, type: 3}
       propertyPath: m_LocalPosition.y
-      value: 0.534
+      value: 2.53
       objectReference: {fileID: 0}
     - target: {fileID: 8990552169470402941, guid: 520d3e8a178f56445bbd16480686eef2, type: 3}
       propertyPath: m_LocalPosition.z
@@ -16356,6 +16356,14 @@ PrefabInstance:
     serializedVersion: 3
     m_TransformParent: {fileID: 0}
     m_Modifications:
+    - target: {fileID: 4271407786018036855, guid: 6eb1341aeb7939a4ba193548b403daa6, type: 3}
+      propertyPath: m_Size.y
+      value: 1.2572184
+      objectReference: {fileID: 0}
+    - target: {fileID: 4271407786018036855, guid: 6eb1341aeb7939a4ba193548b403daa6, type: 3}
+      propertyPath: m_Offset.y
+      value: 0.12139082
+      objectReference: {fileID: 0}
     - target: {fileID: 5258033193914577083, guid: 6eb1341aeb7939a4ba193548b403daa6, type: 3}
       propertyPath: m_Name
       value: Sink
