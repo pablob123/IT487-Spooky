@@ -284,7 +284,8 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::HouseMonsterAI
   moveSpeed: 3.5
-  roamRadius: 10
+  roamRadius: 18
+  minRoamDistance: 5
   minWaitTime: 0.5
   maxWaitTime: 2
   chaseSpeed: 4.5
@@ -303,10 +304,18 @@ MonoBehaviour:
   chaseGlow: {fileID: 3873274254710690933}
   visionLight: {fileID: 20177443908122923}
   stairDestination: {fileID: 0}
-  minRoamTime: 10
-  maxRoamTime: 30
+  minRoamTime: 20
+  maxRoamTime: 35
   stairReachDistance: 0.3
   isGoingToStairs: 0
+  searchRadius: 10
+  searchLocations: 3
+  searchWaitTime: 2
+  isInvestigating: 0
+  wardrobeCheckChance: 0.25
+  wardrobeCheckTime: 5
+  wardrobeSearchRadius: 20
+  isCheckingWardrobe: 0
 --- !u!114 &8868613149705687622
 MonoBehaviour:
   m_ObjectHideFlags: 0
