@@ -14,6 +14,12 @@ public class PlayerMovement : MonoBehaviour
     public bool isMovementLocked = false;
     public bool isHidden = false;
 
+    public bool isSneaking => Input.GetKey(KeyCode.LeftShift)
+                              && !isMovementLocked
+                              && !isAutoWalking;
+
+    public bool isMoving => currentInput != Vector2.zero;
+
     public bool isAutoWalking = false;
     public Transform autoWalkTarget;
     public float autoWalkSpeed = 2f;
@@ -73,7 +79,7 @@ public class PlayerMovement : MonoBehaviour
         {
             currentInput = GetInput();
             rb.linearVelocity = currentInput * currentMoveSpeed;
-            if(Input.GetKey(KeyCode.LeftShift))
+            if (isSneaking)
             {
                 if(outsideMonster != null)
                 {

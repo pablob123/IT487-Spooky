@@ -17238,6 +17238,9 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 54bdf3cfeed60534b990c85ed1687886, type: 3}
   m_Name: 
   m_EditorClassIdentifier: '::'
+  hasAtticKey: 0
+  atticUnlocked: 0
+  mainGameStarted: 0
 --- !u!1 &408373363
 GameObject:
   m_ObjectHideFlags: 0
@@ -17389,6 +17392,10 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::CameraFollow
   player: {fileID: 398905246}
+  Shaking: 0
+  magnitude: 0.04
+  lightShaking: 0
+  lightMagnitude: 0.0275
 --- !u!1 &524776762
 GameObject:
   m_ObjectHideFlags: 0
@@ -18832,7 +18839,7 @@ AudioSource:
   m_audioClip: {fileID: 0}
   m_Resource: {fileID: 0}
   m_PlayOnAwake: 1
-  m_Volume: 0.2
+  m_Volume: 0.15
   m_Pitch: 1
   Loop: 0
   Mute: 0
@@ -18935,6 +18942,9 @@ MonoBehaviour:
   typingAudio: {fileID: 923314368}
   typingSound: {fileID: 8300000, guid: c3622190c5b4e4c45962292545a5cb97, type: 3}
   typingSpeed: 0.04
+  monsterPitch: 0.6
+  monsterTypingSpeed: 0.07
+  monsterTextColor: {r: 0.8, g: 0.2, b: 0.2, a: 1}
   openingDialogue:
   - What was that thing?
   - Maybe I was just imagining things...
@@ -18942,6 +18952,9 @@ MonoBehaviour:
   wakeUpDialogue:
   - What was that noise?
   - I should go downstairs and check.
+  monsterDialogue:
+  - Did you really think it would be that easy?
+  - If you want to survive, you must find a way to escape this house.
 --- !u!114 &923314370
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -24186,6 +24199,97 @@ Transform:
   m_Children: []
   m_Father: {fileID: 923314367}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+--- !u!1 &1135263061
+GameObject:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 1135263063}
+  - component: {fileID: 1135263062}
+  - component: {fileID: 1135263064}
+  m_Layer: 0
+  m_Name: SecondPowerOutageTrigger
+  m_TagString: Untagged
+  m_Icon: {fileID: 0}
+  m_NavMeshLayer: 0
+  m_StaticEditorFlags: 0
+  m_IsActive: 1
+--- !u!61 &1135263062
+BoxCollider2D:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1135263061}
+  m_Enabled: 1
+  serializedVersion: 3
+  m_Density: 1
+  m_Material: {fileID: 0}
+  m_IncludeLayers:
+    serializedVersion: 2
+    m_Bits: 0
+  m_ExcludeLayers:
+    serializedVersion: 2
+    m_Bits: 0
+  m_LayerOverridePriority: 0
+  m_ForceSendLayers:
+    serializedVersion: 2
+    m_Bits: 4294967295
+  m_ForceReceiveLayers:
+    serializedVersion: 2
+    m_Bits: 4294967295
+  m_ContactCaptureLayers:
+    serializedVersion: 2
+    m_Bits: 4294967295
+  m_CallbackLayers:
+    serializedVersion: 2
+    m_Bits: 4294967295
+  m_IsTrigger: 1
+  m_UsedByEffector: 0
+  m_CompositeOperation: 0
+  m_CompositeOrder: 0
+  m_Offset: {x: 5.124346, y: -3.6290932}
+  m_SpriteTilingProperty:
+    border: {x: 0, y: 0, z: 0, w: 0}
+    pivot: {x: 0, y: 0}
+    oldSize: {x: 0, y: 0}
+    newSize: {x: 0, y: 0}
+    adaptiveTilingThreshold: 0
+    drawMode: 0
+    adaptiveTiling: 0
+  m_AutoTiling: 0
+  m_Size: {x: 11.84959, y: 2.3475952}
+  m_EdgeRadius: 0
+--- !u!4 &1135263063
+Transform:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1135263061}
+  serializedVersion: 2
+  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
+  m_LocalPosition: {x: 0.48, y: 11.6, z: 0}
+  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_ConstrainProportionsScale: 0
+  m_Children: []
+  m_Father: {fileID: 0}
+  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+--- !u!114 &1135263064
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1135263061}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: e4ba4309db16d2a4398c0e1b1f4b6a6c, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::SecondPowerOutageTrigger
 --- !u!1 &1170314320
 GameObject:
   m_ObjectHideFlags: 0
@@ -26087,6 +26191,7 @@ SceneRoots:
   m_ObjectHideFlags: 0
   m_Roots:
   - {fileID: 824502985}
+  - {fileID: 923314367}
   - {fileID: 897856434}
   - {fileID: 398905243}
   - {fileID: 754088437}
@@ -26102,7 +26207,6 @@ SceneRoots:
   - {fileID: 362667742}
   - {fileID: 3914722596813643038}
   - {fileID: 1618083304}
-  - {fileID: 923314367}
   - {fileID: 1247654457}
   - {fileID: 1957706458483451363}
   - {fileID: 8917662202455836962}
@@ -26111,3 +26215,4 @@ SceneRoots:
   - {fileID: 1828545854}
   - {fileID: 1170314321}
   - {fileID: 1277216757}
+  - {fileID: 1135263063}

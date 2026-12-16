@@ -1,4 +1,3 @@
-
 using System.Collections.Generic;
 using Pathfinding;
 using UnityEngine;
@@ -9,14 +8,17 @@ public class HouseMonsterAI : MonoBehaviour
     public float moveSpeed = 3.5f;
     public float roamRadius = 10f;
     public float minRoamDistance = 5f;
-    public float minWaitTime = 0.25f;
-    public float maxWaitTime = 1.5f;
+    public float minWaitTime = 3f;
+    public float maxWaitTime = 5f;
 
     [Header("Chase")]
     public float chaseSpeed = 4.5f;
     public float currentDetectionRange;
     public float sneakDetectionRange = 5f;
     public float detectionRange = 7f;
+
+    // Walking proximity detection
+    public float walkingDetectionRadius = 2f;
 
     public float catchDistance = 0.6f;
     public float attackRecoveryTime = 1.5f;
@@ -30,6 +32,11 @@ public class HouseMonsterAI : MonoBehaviour
     public bool isChasing = false;
     public bool resumeChaseOnSpawn = false;
     public GameObject chaseGlow;
+
+    [Header("Monster Effects")]
+    public float warningRange = 8f;
+    public AudioSource chaseMusic;
+    private CameraFollow cameraShake;
 
     [Header("Vision Light")]
     public Transform visionLight;
@@ -53,8 +60,9 @@ public class HouseMonsterAI : MonoBehaviour
     private int searchesRemaining;
     private float searchTimer;
     private bool isLookingAround;
-    
+
     private WardrobeInteraction witnessedWardrobe;
+
     [Header("Wardrobe Inspection")]
     [Range(0f, 1f)]
     public float wardrobeCheckChance = 0.2f;
@@ -70,6 +78,10 @@ public class HouseMonsterAI : MonoBehaviour
     private HouseGameOver houseGameOver;
     private Transform player;
     private AIPath ai;
+
+    private bool pausedForDialogue = false;
+    private bool wasStopped = false;
+    private float dialoguePauseStart;
 
     private Vector2 facingDirection = Vector2.down;
     private Vector3 lastKnownPosition;
@@ -101,6 +113,11 @@ public class HouseMonsterAI : MonoBehaviour
         houseGameOver =
             FindFirstObjectByType<HouseGameOver>();
 
+        cameraShake = FindFirstObjectByType<CameraFollow>();
+
+        if (chaseMusic == null)
+            chaseMusic = GetComponent<AudioSource>();
+
         if (chaseGlow != null)
             chaseGlow.SetActive(false);
 
@@ -122,6 +139,31 @@ public class HouseMonsterAI : MonoBehaviour
 
     void Update()
     {
+        if (HouseDialogueManager.IsDialogueActive)
+        {
+            if (!pausedForDialogue)
+            {
+                wasStopped = ai.isStopped;
+                pausedForDialogue = true;
+                dialoguePauseStart = Time.time;
+            }
+
+            ai.isStopped = true;
+            animationPlayer(Vector2.zero);
+
+            return;
+        }
+
+        if (pausedForDialogue)
+        {
+            ai.isStopped = wasStopped;
+
+            // Prevent chase timer from expiring during dialogue
+            lastSeenTime += Time.time - dialoguePauseStart;
+
+            pausedForDialogue = false;
+        }
+
         if (houseGameOver != null &&
             houseGameOver.isGameOver)
         {
@@ -205,7 +247,6 @@ public class HouseMonsterAI : MonoBehaviour
                 }
             }
         }
-
         else if (isInvestigating)
         {
             Investigate();
@@ -235,12 +276,71 @@ public class HouseMonsterAI : MonoBehaviour
 
     public void WitnessWardrobeEntry(WardrobeInteraction wardrobe)
     {
+        if (HouseDialogueManager.IsDialogueActive)
+            return;
+
         if (!CanSeePlayer())
             return;
 
         witnessedWardrobe = wardrobe;
 
         Debug.Log("Monster witnessed player hiding in: " + wardrobe.name);
+    }
+
+    // NEW: Update audio and camera shake
+    void UpdateMonsterEffects()
+    {
+        if (player == null ||
+            HouseDialogueManager.IsDialogueActive ||
+            (houseGameOver != null && houseGameOver.isGameOver))
+        {
+            StopMonsterEffects();
+            return;
+        }
+
+        float distance = Vector2.Distance(
+            transform.position,
+            player.position
+        );
+
+        if (cameraShake != null)
+        {
+            cameraShake.Shaking = isChasing;
+
+            cameraShake.lightShaking =
+                !isChasing && distance <= warningRange;
+        }
+
+        if (chaseMusic != null)
+        {
+            if (isChasing && !chaseMusic.isPlaying)
+                chaseMusic.Play();
+
+            else if (!isChasing && chaseMusic.isPlaying)
+                chaseMusic.Stop();
+        }
+    }
+
+    void StopMonsterEffects()
+    {
+        if (cameraShake != null)
+        {
+            cameraShake.Shaking = false;
+            cameraShake.lightShaking = false;
+        }
+
+        if (chaseMusic != null)
+            chaseMusic.Stop();
+    }
+
+    void LateUpdate()
+    {
+        UpdateMonsterEffects();
+    }
+
+    void OnDisable()
+    {
+        StopMonsterEffects();
     }
 
     void StartInvestigation(Vector3 position)
@@ -629,7 +729,10 @@ public class HouseMonsterAI : MonoBehaviour
         if (player == null)
             return false;
 
-        if (player.GetComponent<PlayerMovement>().isHidden)
+        PlayerMovement playerMovement =
+            player.GetComponent<PlayerMovement>();
+
+        if (playerMovement.isHidden)
             return false;
 
         Vector2 directionToPlayer =
@@ -637,6 +740,26 @@ public class HouseMonsterAI : MonoBehaviour
 
         float distance = directionToPlayer.magnitude;
 
+        // Walls block both vision and proximity detection
+        RaycastHit2D hit = Physics2D.Linecast(
+            transform.position,
+            player.position,
+            wallLayer
+        );
+
+        if (hit.collider != null)
+            return false;
+
+        // Detect nearby players walking normally
+        if (distance <= walkingDetectionRadius &&
+            playerMovement.isMoving &&
+            !playerMovement.isSneaking)
+        {
+            animationPlayer(directionToPlayer);
+            return true;
+        }
+
+        // Normal vision detection
         if (distance > currentDetectionRange)
             return false;
 
@@ -651,15 +774,9 @@ public class HouseMonsterAI : MonoBehaviour
                 return false;
         }
 
-        RaycastHit2D hit = Physics2D.Linecast(
-            transform.position,
-            player.position,
-            wallLayer
-        );
-
         animationPlayer(directionToPlayer);
 
-        return hit.collider == null;
+        return true;
     }
 
     void ChasePlayer()
@@ -817,6 +934,14 @@ public class HouseMonsterAI : MonoBehaviour
         }
 
         Gizmos.DrawLine(previousPoint, origin);
+
+        // Walking proximity detection radius
+        Gizmos.color = new Color(1f, 0.5f, 0f);
+
+        Gizmos.DrawWireSphere(
+            transform.position,
+            walkingDetectionRadius
+        );
 
         Gizmos.color = Color.red;
 

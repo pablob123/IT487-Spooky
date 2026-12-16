@@ -1,6 +1,6 @@
 using UnityEngine;
 
-public class changeFloor : MonoBehaviour
+public class changeFloor : MonoBehaviour, IInteractable
 {
     [SerializeField]
     private string floor;
@@ -15,11 +15,73 @@ public class changeFloor : MonoBehaviour
     [SerializeField]
     private int floorChangeVal;
 
+    public string InteractionPrompt
+    {
+        get
+        {
+            if (floorChangeVal == 4)
+            {
+                if (PlayerManager.Instance.atticUnlocked)
+                    return "E to Climb";
+
+                if (PlayerManager.Instance.hasAtticKey)
+                    return "E to Unlock Attic";
+
+                return "Attic is Locked";
+            }
+
+            if (floorChangeVal == 5)
+                return "E to Climb Down";
+
+            return "";
+        }
+    }
+
     private void OnTriggerEnter2D(Collider2D collision)
     {
         if (!collision.CompareTag("Player"))
             return;
 
+        if (floorChangeVal == 4 || floorChangeVal == 5)
+            return;
+
         PlayerManager.Instance.floorChange(floor, floorChangeVal);
+    }
+
+    public bool Interact(Interactor interactor)
+    {
+        if (floorChangeVal == 4)
+        {
+            if (!PlayerManager.Instance.atticUnlocked)
+            {
+                if (!PlayerManager.Instance.hasAtticKey)
+                    return false;
+
+                PlayerManager.Instance.hasAtticKey = false;
+                PlayerManager.Instance.atticUnlocked = true;
+
+                Debug.Log("Attic unlocked.");
+
+                return true;
+            }
+
+            PlayerManager.Instance.floorChange(floor, floorChangeVal);
+
+            return true;
+        }
+
+        if (floorChangeVal == 5)
+        {
+            PlayerManager.Instance.floorChange(floor, floorChangeVal);
+
+            return true;
+        }
+
+        return false;
+    }
+
+    public bool HoldInteract(Interactor interactor)
+    {
+        return false;
     }
 }

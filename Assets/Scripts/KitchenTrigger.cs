@@ -14,6 +14,9 @@ public class KitchenTrigger : MonoBehaviour
         if (!BedInteraction.hasSlept)
             return;
 
+        if (BreakerInteraction.hasRepaired)
+            return;
+
         if (powerOut)
             return;
 
@@ -50,8 +53,8 @@ public class KitchenTrigger : MonoBehaviour
 
         dialogueManager.StartDialogue(new string[]
         {
-    "The power went out.",
-    "I should check the breaker in the basement."
+            "The power went out.",
+            "I should check the breaker in the basement."
         });
 
         dialogueManager.objectiveText.GetComponent<TMPro.TMP_Text>().text =

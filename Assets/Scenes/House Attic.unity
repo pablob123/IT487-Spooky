@@ -15286,6 +15286,10 @@ PrefabInstance:
       propertyPath: m_Name
       value: LadderTop
       objectReference: {fileID: 0}
+    - target: {fileID: 8797444486216434438, guid: dee4ae0087e70ba41bd6f698166bcf17, type: 3}
+      propertyPath: m_Layer
+      value: 6
+      objectReference: {fileID: 0}
     m_RemovedComponents: []
     m_RemovedGameObjects: []
     m_AddedGameObjects: []

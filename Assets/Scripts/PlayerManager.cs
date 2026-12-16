@@ -6,6 +6,9 @@ public class PlayerManager : MonoBehaviour
 {
     public static PlayerManager Instance { get; private set; }
     // Start is called once before the first execution of Update after the MonoBehaviour is created
+    public bool hasAtticKey = false;
+    public bool atticUnlocked = false;
+    public bool mainGameStarted = false;
     void Start()
     {
         

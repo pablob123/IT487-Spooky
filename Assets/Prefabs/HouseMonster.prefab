@@ -17,6 +17,7 @@ GameObject:
   - component: {fileID: 8868613149705687622}
   - component: {fileID: 572713800614048332}
   - component: {fileID: 4569579728819287292}
+  - component: {fileID: 2098913259815156184}
   m_Layer: 0
   m_Name: HouseMonster
   m_TagString: Untagged
@@ -286,12 +287,13 @@ MonoBehaviour:
   moveSpeed: 3.5
   roamRadius: 18
   minRoamDistance: 5
-  minWaitTime: 0.5
-  maxWaitTime: 2
+  minWaitTime: 1.5
+  maxWaitTime: 3
   chaseSpeed: 4.5
   currentDetectionRange: 0
   sneakDetectionRange: 5
   detectionRange: 7
+  walkingDetectionRadius: 2
   catchDistance: 1.2
   attackRecoveryTime: 0.5
   wallLayer:
@@ -302,6 +304,8 @@ MonoBehaviour:
   isChasing: 0
   resumeChaseOnSpawn: 0
   chaseGlow: {fileID: 3873274254710690933}
+  warningRange: 8
+  chaseMusic: {fileID: 3681031174439672903}
   visionLight: {fileID: 20177443908122923}
   stairDestination: {fileID: 0}
   minRoamTime: 20
@@ -312,9 +316,10 @@ MonoBehaviour:
   searchLocations: 3
   searchWaitTime: 2
   isInvestigating: 0
-  wardrobeCheckChance: 0.25
+  wardrobeCheckChance: 0.3
   wardrobeCheckTime: 5
   wardrobeSearchRadius: 20
+  wardrobeReachDistance: 1.5
   isCheckingWardrobe: 0
 --- !u!114 &8868613149705687622
 MonoBehaviour:
@@ -408,6 +413,103 @@ Animator:
   m_AllowConstantClipSamplingOptimization: 1
   m_KeepAnimatorStateOnDisable: 0
   m_WriteDefaultValuesOnDisable: 0
+--- !u!82 &2098913259815156184
+AudioSource:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1182471275196428765}
+  m_Enabled: 1
+  serializedVersion: 4
+  OutputAudioMixerGroup: {fileID: 0}
+  m_audioClip: {fileID: 0}
+  m_Resource: {fileID: 8300000, guid: 21e80fc72f7ea604db29b9790e0801c7, type: 3}
+  m_PlayOnAwake: 0
+  m_Volume: 0.3
+  m_Pitch: 1
+  Loop: 1
+  Mute: 0
+  Spatialize: 0
+  SpatializePostEffects: 0
+  Priority: 128
+  DopplerLevel: 1
+  MinDistance: 1
+  MaxDistance: 500
+  Pan2D: 0
+  rolloffMode: 0
+  BypassEffects: 0
+  BypassListenerEffects: 0
+  BypassReverbZones: 0
+  rolloffCustomCurve:
+    serializedVersion: 2
+    m_Curve:
+    - serializedVersion: 3
+      time: 0
+      value: 1
+      inSlope: 0
+      outSlope: 0
+      tangentMode: 0
+      weightedMode: 0
+      inWeight: 0.33333334
+      outWeight: 0.33333334
+    - serializedVersion: 3
+      time: 1
+      value: 0
+      inSlope: 0
+      outSlope: 0
+      tangentMode: 0
+      weightedMode: 0
+      inWeight: 0.33333334
+      outWeight: 0.33333334
+    m_PreInfinity: 2
+    m_PostInfinity: 2
+    m_RotationOrder: 4
+  panLevelCustomCurve:
+    serializedVersion: 2
+    m_Curve:
+    - serializedVersion: 3
+      time: 0
+      value: 0
+      inSlope: 0
+      outSlope: 0
+      tangentMode: 0
+      weightedMode: 0
+      inWeight: 0.33333334
+      outWeight: 0.33333334
+    m_PreInfinity: 2
+    m_PostInfinity: 2
+    m_RotationOrder: 4
+  spreadCustomCurve:
+    serializedVersion: 2
+    m_Curve:
+    - serializedVersion: 3
+      time: 0
+      value: 0
+      inSlope: 0
+      outSlope: 0
+      tangentMode: 0
+      weightedMode: 0
+      inWeight: 0.33333334
+      outWeight: 0.33333334
+    m_PreInfinity: 2
+    m_PostInfinity: 2
+    m_RotationOrder: 4
+  reverbZoneMixCustomCurve:
+    serializedVersion: 2
+    m_Curve:
+    - serializedVersion: 3
+      time: 0
+      value: 1
+      inSlope: 0
+      outSlope: 0
+      tangentMode: 0
+      weightedMode: 0
+      inWeight: 0.33333334
+      outWeight: 0.33333334
+    m_PreInfinity: 2
+    m_PostInfinity: 2
+    m_RotationOrder: 4
 --- !u!1 &2974107627155563417
 GameObject:
   m_ObjectHideFlags: 0
