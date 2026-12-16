@@ -6,17 +6,14 @@ using UnityEngine;
 public class HouseMonsterAI : MonoBehaviour
 {
     [Header("Roaming")]
-
     public float moveSpeed = 3.5f;
-
     public float roamRadius = 10f;
-
+    public float minRoamDistance = 5f;
     public float minWaitTime = 0.25f;
     public float maxWaitTime = 1.5f;
 
     [Header("Chase")]
     public float chaseSpeed = 4.5f;
-
     public float currentDetectionRange;
     public float sneakDetectionRange = 5f;
     public float detectionRange = 7f;
@@ -27,15 +24,11 @@ public class HouseMonsterAI : MonoBehaviour
     public LayerMask wallLayer;
 
     [Range(0f, 360f)]
-
     public float visionAngle = 120f;
 
     public float loseSightTime = 3f;
-
     public bool isChasing = false;
-
     public bool resumeChaseOnSpawn = false;
-
     public GameObject chaseGlow;
 
     [Header("Vision Light")]
@@ -50,9 +43,32 @@ public class HouseMonsterAI : MonoBehaviour
 
     private float floorTravelTimer;
 
+    [Header("Investigation")]
+    public float searchRadius = 5f;
+    public int searchLocations = 3;
+    public float searchWaitTime = 1.5f;
+    public bool isInvestigating = false;
+
+    private Vector3 searchOrigin;
+    private int searchesRemaining;
+    private float searchTimer;
+    private bool isLookingAround;
+    
+    private WardrobeInteraction witnessedWardrobe;
+    [Header("Wardrobe Inspection")]
+    [Range(0f, 1f)]
+    public float wardrobeCheckChance = 0.2f;
+    public float wardrobeCheckTime = 2f;
+    public float wardrobeSearchRadius = 10f;
+    public float wardrobeReachDistance = 1.5f;
+
+    public bool isCheckingWardrobe = false;
+
+    private WardrobeInteraction targetWardrobe;
+    private float wardrobeTimer;
+
     private HouseGameOver houseGameOver;
     private Transform player;
-
     private AIPath ai;
 
     private Vector2 facingDirection = Vector2.down;
@@ -75,6 +91,7 @@ public class HouseMonsterAI : MonoBehaviour
     {
         currentDetectionRange = detectionRange;
         _animator = GetComponent<Animator>();
+
         GameObject playerObject =
             GameObject.FindGameObjectWithTag("Player");
 
@@ -90,24 +107,16 @@ public class HouseMonsterAI : MonoBehaviour
         ai.maxSpeed = moveSpeed;
 
         UpdateVisionLight();
-
         ResetFloorTravelTimer();
 
-        PickRandomDestination();
-
-        if (resumeChaseOnSpawn && player != null)
+        if (resumeChaseOnSpawn)
         {
-            isChasing = true;
-
-            lastSeenTime = Time.time;
-            lastKnownPosition = player.position;
-
-            ChasePlayer();
-
-            if (chaseGlow != null)
-                chaseGlow.SetActive(true);
-
             resumeChaseOnSpawn = false;
+            StartInvestigation(transform.position);
+        }
+        else
+        {
+            PickRandomDestination();
         }
     }
 
@@ -139,25 +148,23 @@ public class HouseMonsterAI : MonoBehaviour
             lastKnownPosition = player.position;
 
             isGoingToStairs = false;
+            isInvestigating = false;
+            isLookingAround = false;
+
+            isCheckingWardrobe = false;
+            targetWardrobe = null;
+            witnessedWardrobe = null;
         }
 
         if (isChasing)
         {
             if (player == null ||
                 (!canSeePlayer &&
-                Vector2.Distance(
-                    transform.position,
-                    player.position
-                ) > currentDetectionRange &&
-                Time.time - lastSeenTime > loseSightTime))
+                Time.time - lastSeenTime > loseSightTime &&
+                !ai.pathPending &&
+                (ai.reachedEndOfPath || !ai.hasPath)))
             {
-                isChasing = false;
-                hasDestination = false;
-                isWaiting = false;
-
-                ResetFloorTravelTimer();
-
-                PickRandomDestination();
+                StartInvestigation(lastKnownPosition);
             }
             else
             {
@@ -198,6 +205,11 @@ public class HouseMonsterAI : MonoBehaviour
                 }
             }
         }
+
+        else if (isInvestigating)
+        {
+            Investigate();
+        }
         else if (isGoingToStairs)
         {
             MoveToStairs();
@@ -219,6 +231,309 @@ public class HouseMonsterAI : MonoBehaviour
 
         if (chaseGlow != null)
             chaseGlow.SetActive(isChasing);
+    }
+
+    public void WitnessWardrobeEntry(WardrobeInteraction wardrobe)
+    {
+        if (!CanSeePlayer())
+            return;
+
+        witnessedWardrobe = wardrobe;
+
+        Debug.Log("Monster witnessed player hiding in: " + wardrobe.name);
+    }
+
+    void StartInvestigation(Vector3 position)
+    {
+        isChasing = false;
+        isInvestigating = true;
+        isGoingToStairs = false;
+        isLookingAround = false;
+
+        isWaiting = false;
+        hasDestination = false;
+
+        searchOrigin = position;
+        searchesRemaining = searchLocations;
+
+        ai.maxSpeed = moveSpeed;
+
+        if (witnessedWardrobe != null)
+        {
+            StartWardrobeCheck(witnessedWardrobe);
+            witnessedWardrobe = null;
+            return;
+        }
+
+        if (Random.value < wardrobeCheckChance)
+        {
+            WardrobeInteraction nearestWardrobe =
+                FindNearestWardrobe();
+
+            if (nearestWardrobe != null)
+            {
+                StartWardrobeCheck(nearestWardrobe);
+                return;
+            }
+        }
+
+        PickSearchDestination();
+
+        Debug.Log("Monster started investigating.");
+    }
+
+    WardrobeInteraction FindNearestWardrobe()
+    {
+        WardrobeInteraction[] wardrobes =
+            FindObjectsByType<WardrobeInteraction>(
+                FindObjectsSortMode.None
+            );
+
+        WardrobeInteraction nearest = null;
+        float nearestDistance = wardrobeSearchRadius;
+
+        foreach (WardrobeInteraction wardrobe in wardrobes)
+        {
+            float distance = Vector2.Distance(
+                searchOrigin,
+                wardrobe.transform.position
+            );
+
+            if (distance <= nearestDistance)
+            {
+                nearestDistance = distance;
+                nearest = wardrobe;
+            }
+        }
+
+        return nearest;
+    }
+
+    void StartWardrobeCheck(WardrobeInteraction wardrobe)
+    {
+        targetWardrobe = wardrobe;
+        isCheckingWardrobe = true;
+        wardrobeTimer = wardrobeCheckTime;
+
+        ai.maxSpeed = moveSpeed;
+        ai.isStopped = false;
+        ai.destination = wardrobe.transform.position;
+        ai.SearchPath();
+
+        Debug.Log("Monster checking wardrobe: " + wardrobe.name);
+    }
+
+    void CheckWardrobe()
+    {
+        if (targetWardrobe == null)
+        {
+            isCheckingWardrobe = false;
+            PickSearchDestination();
+            return;
+        }
+
+        if (ai.pathPending)
+            return;
+
+        if (!ai.reachedEndOfPath && ai.hasPath)
+            return;
+
+        float distance = Vector2.Distance(
+            transform.position,
+            targetWardrobe.transform.position
+        );
+
+        if (distance > wardrobeReachDistance)
+        {
+            Debug.Log("Monster could not reach wardrobe.");
+
+            isCheckingWardrobe = false;
+            targetWardrobe = null;
+
+            PickSearchDestination();
+            return;
+        }
+
+        ai.isStopped = true;
+
+        Vector2 direction =
+            targetWardrobe.transform.position - transform.position;
+
+        if (direction.sqrMagnitude > 0.01f)
+            facingDirection = direction.normalized;
+
+        UpdateVisionLight();
+        animationPlayer(Vector2.zero);
+
+        wardrobeTimer -= Time.deltaTime;
+
+        if (wardrobeTimer <= 0f)
+        {
+            PlayerMovement foundPlayer =
+                targetWardrobe.ForcePlayerOut();
+
+            isCheckingWardrobe = false;
+            targetWardrobe = null;
+
+            if (foundPlayer != null)
+            {
+                AttackHiddenPlayer(foundPlayer);
+                return;
+            }
+
+            Debug.Log("Monster checked an empty wardrobe.");
+
+            PickSearchDestination();
+        }
+    }
+
+    void AttackHiddenPlayer(PlayerMovement foundPlayer)
+    {
+        player = foundPlayer.transform;
+
+        isInvestigating = false;
+        isLookingAround = false;
+        isGoingToStairs = false;
+
+        isChasing = true;
+        lastKnownPosition = player.position;
+        lastSeenTime = Time.time;
+
+        PlayerHealth playerHealth =
+            foundPlayer.GetComponent<PlayerHealth>();
+
+        if (playerHealth != null && !playerHealth.isInvincible)
+        {
+            if (playerHealth.TakeDamage())
+            {
+                isChasing = false;
+                ai.isStopped = true;
+
+                if (chaseGlow != null)
+                    chaseGlow.SetActive(false);
+
+                if (houseGameOver != null)
+                    houseGameOver.TriggerGameOver();
+
+                return;
+            }
+        }
+
+        recoveryTimer = attackRecoveryTime;
+        ai.isStopped = true;
+
+        animationPlayer(Vector2.zero);
+
+        if (chaseGlow != null)
+            chaseGlow.SetActive(true);
+    }
+
+    void PickSearchDestination()
+    {
+        if (searchesRemaining <= 0 || AstarPath.active == null)
+        {
+            EndInvestigation();
+            return;
+        }
+
+        GraphNode currentNode = AstarPath.active
+            .GetNearest(
+                transform.position,
+                NNConstraint.Default
+            ).node;
+
+        List<GraphNode> validNodes = new List<GraphNode>();
+
+        if (currentNode != null)
+        {
+            AstarPath.active.data.GetNodes(node =>
+            {
+                if (!node.Walkable ||
+                    node.Area != currentNode.Area)
+                    return;
+
+                Vector3 position = (Vector3)node.position;
+
+                if (Vector2.Distance(position, searchOrigin)
+                    <= searchRadius &&
+                    Vector2.Distance(position, transform.position)
+                    > 1f)
+                {
+                    validNodes.Add(node);
+                }
+            });
+        }
+
+        if (validNodes.Count == 0)
+        {
+            EndInvestigation();
+            return;
+        }
+
+        GraphNode randomNode = validNodes[
+            Random.Range(0, validNodes.Count)
+        ];
+
+        searchesRemaining--;
+
+        ai.destination = (Vector3)randomNode.position;
+        ai.isStopped = false;
+        ai.SearchPath();
+
+        isLookingAround = false;
+    }
+
+    void Investigate()
+    {
+        if (isCheckingWardrobe)
+        {
+            CheckWardrobe();
+            return;
+        }
+
+        if (isLookingAround)
+        {
+            searchTimer -= Time.deltaTime;
+
+            facingDirection = Quaternion.Euler(
+                0f,
+                0f,
+                180f * Time.deltaTime
+            ) * facingDirection;
+
+            UpdateVisionLight();
+            animationPlayer(Vector2.zero);
+
+            if (searchTimer <= 0f)
+            {
+                isLookingAround = false;
+                PickSearchDestination();
+            }
+
+            return;
+        }
+
+        if (!ai.pathPending &&
+            (ai.reachedEndOfPath || !ai.hasPath))
+        {
+            ai.isStopped = true;
+
+            isLookingAround = true;
+            searchTimer = searchWaitTime;
+        }
+    }
+
+    void EndInvestigation()
+    {
+        isInvestigating = false;
+        isLookingAround = false;
+        isWaiting = false;
+        hasDestination = false;
+
+        ResetFloorTravelTimer();
+        PickRandomDestination();
+
+        Debug.Log("Monster finished investigating.");
     }
 
     void ResetFloorTravelTimer()
@@ -314,6 +629,9 @@ public class HouseMonsterAI : MonoBehaviour
         if (player == null)
             return false;
 
+        if (player.GetComponent<PlayerMovement>().isHidden)
+            return false;
+
         Vector2 directionToPlayer =
             player.position - transform.position;
 
@@ -338,7 +656,9 @@ public class HouseMonsterAI : MonoBehaviour
             player.position,
             wallLayer
         );
+
         animationPlayer(directionToPlayer);
+
         return hit.collider == null;
     }
 
@@ -346,14 +666,8 @@ public class HouseMonsterAI : MonoBehaviour
     {
         ai.isStopped = false;
         ai.maxSpeed = chaseSpeed;
-        if (player != null)
-        {
-            ai.destination = player.position;
-        }
-        else
-        {
-            ai.destination = lastKnownPosition;
-        }
+
+        ai.destination = lastKnownPosition;
 
         isWaiting = false;
         hasDestination = false;
@@ -429,12 +743,30 @@ public class HouseMonsterAI : MonoBehaviour
                 nodePosition
             );
 
-            if (distance > 1f &&
+            if (distance >= minRoamDistance &&
                 distance <= roamRadius)
             {
                 validNodes.Add(node);
             }
         });
+
+        if (validNodes.Count == 0)
+        {
+            AstarPath.active.data.GetNodes(node =>
+            {
+                if (!node.Walkable ||
+                    node.Area != currentNode.Area)
+                    return;
+
+                float distance = Vector2.Distance(
+                    transform.position,
+                    (Vector3)node.position
+                );
+
+                if (distance > 1f && distance <= roamRadius)
+                    validNodes.Add(node);
+            });
+        }
 
         if (validNodes.Count == 0)
         {
@@ -503,6 +835,7 @@ public class HouseMonsterAI : MonoBehaviour
             );
         }
     }
+
     public void animationPlayer(Vector2 enemyMove)
     {
         if (enemyMove.x > 0)
@@ -510,13 +843,11 @@ public class HouseMonsterAI : MonoBehaviour
             faceRight = true;
             _animator.Play("EnemyWalkRight");
         }
-
         else if (enemyMove.x < 0)
         {
             faceRight = false;
             _animator.Play("EnemyWalkLeft");
         }
-
         else if (enemyMove.y != 0 && enemyMove.x == 0)
         {
             if (faceRight == false)
@@ -528,12 +859,10 @@ public class HouseMonsterAI : MonoBehaviour
                 _animator.Play("EnemyWalkRight");
             }
         }
-
         else if (enemyMove.x == 0 && faceRight == true)
         {
             _animator.Play("EnemyIdleRight");
         }
-
         else if (enemyMove.x == 0 && faceRight == false)
         {
             _animator.Play("EnemyIdleLeft");

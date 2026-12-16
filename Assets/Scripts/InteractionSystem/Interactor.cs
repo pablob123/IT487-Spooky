@@ -2,23 +2,37 @@ using UnityEngine;
 
 public class Interactor : MonoBehaviour
 {
-   [SerializeField] private Transform _interactionPoint;
-   [SerializeField] private float _interactionPointRadius = 0.5f;
-   [SerializeField] private float _interactionDistance = 0.5f;
-   [SerializeField] private LayerMask _interactableMask;
-   [SerializeField] private InteractionPromptUI _interactionPromptUI;
+    [SerializeField] private Transform _interactionPoint;
+    [SerializeField] private float _interactionPointRadius = 0.5f;
+    [SerializeField] private float _interactionDistance = 0.5f;
+    [SerializeField] private LayerMask _interactableMask;
+    [SerializeField] private InteractionPromptUI _interactionPromptUI;
 
-   [SerializeField] private Rigidbody2D _playerRigidbody;
+    [SerializeField] private Rigidbody2D _playerRigidbody;
 
-   private readonly Collider2D[] _colliders = new Collider2D[3];
-   [SerializeField] private int _numFoundColliders;
+    private readonly Collider2D[] _colliders = new Collider2D[3];
+    [SerializeField] private int _numFoundColliders;
 
-   private Vector2 _facingDirection = Vector2.down;
+    private Vector2 _facingDirection = Vector2.down;
 
-   private IInteractable interactable;
+    private IInteractable interactable;
 
     private void Update()
     {
+        if (GetComponent<PlayerMovement>().isHidden)
+        {
+            if (_interactionPromptUI.isDisplayed)
+                _interactionPromptUI.Close();
+
+            if (Input.GetKeyDown(KeyCode.E) &&
+                interactable is WardrobeInteraction)
+            {
+                interactable.Interact(this);
+            }
+
+            return;
+        }
+
         _numFoundColliders = Physics2D.OverlapCircleNonAlloc(
             _interactionPoint.position,
             _interactionPointRadius,
@@ -44,6 +58,9 @@ public class Interactor : MonoBehaviour
             {
                 interactable.Interact(this);
                 Debug.Log("key pressed");
+
+                if (GetComponent<PlayerMovement>().isHidden)
+                    _interactionPromptUI.Close();
             }
             else if (Input.GetKey(KeyCode.E))
             {
@@ -61,27 +78,30 @@ public class Interactor : MonoBehaviour
     }
 
     public void SetFacingDirection(Vector2 direction)
-   {
-        if(direction != Vector2.zero)
+    {
+        if (direction != Vector2.zero)
         {
             _facingDirection = direction.normalized;
-            _interactionPoint.localPosition = _facingDirection * _interactionDistance;
+            _interactionPoint.localPosition =
+                _facingDirection * _interactionDistance;
         }
-   }
+    }
 
-   public Vector2 GetFacingDirecton()
-   {
+    public Vector2 GetFacingDirecton()
+    {
         return _facingDirection;
-   }
+    }
 
-   public bool IsMoving()
-   {
+    public bool IsMoving()
+    {
         return _playerRigidbody.linearVelocity.sqrMagnitude > 0.01f;
-   }
+    }
 
-   private void OnDrawGizmos()
-   {
+    private void OnDrawGizmos()
+    {
         Gizmos.color = Color.red;
-        Gizmos.DrawWireSphere(_interactionPoint.position, _interactionPointRadius);
-   }
+        Gizmos.DrawWireSphere(
+            _interactionPoint.position,
+            _interactionPointRadius);
+    }
 }

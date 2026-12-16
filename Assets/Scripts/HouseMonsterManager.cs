@@ -1,4 +1,3 @@
-
 using UnityEngine;
 using UnityEngine.SceneManagement;
 using System.Collections.Generic;
@@ -34,6 +33,8 @@ public class HouseMonsterManager : MonoBehaviour
     private string arrivalPoint;
     private float offscreenTimer;
 
+    private string nextUpperOrLowerFloor = "House Floor 2";
+
     private Vector3 lastMonsterPosition;
     private bool hasSavedPosition;
     private float offscreenElapsedTime;
@@ -58,7 +59,6 @@ public class HouseMonsterManager : MonoBehaviour
         if (!monsterUnlocked)
             return;
 
-        // Process staircase pursuit
         if (isFollowingPlayer)
         {
             pursuitTimer -= Time.deltaTime;
@@ -75,6 +75,12 @@ public class HouseMonsterManager : MonoBehaviour
                 }
 
                 monsterFloor = pursuitFloor;
+
+                if (monsterFloor == "House Basement")
+                    nextUpperOrLowerFloor = "House Floor 2";
+
+                else if (monsterFloor == "House Floor 2")
+                    nextUpperOrLowerFloor = "House Basement";
 
                 arrivalPoint = GetStairName(
                     monsterFloor,
@@ -131,6 +137,8 @@ public class HouseMonsterManager : MonoBehaviour
         monsterFloor = "House Basement";
         arrivalPoint = "MonsterStairsToFirstFloor";
 
+        nextUpperOrLowerFloor = "House Floor 2";
+
         currentMonster = monster;
 
         offscreenElapsedTime = 0f;
@@ -158,6 +166,8 @@ public class HouseMonsterManager : MonoBehaviour
 
         monsterFloor = "House";
         arrivalPoint = "MonsterStairsToBasement";
+
+        nextUpperOrLowerFloor = "House Floor 2";
 
         if (currentMonster != null)
         {
@@ -211,7 +221,6 @@ public class HouseMonsterManager : MonoBehaviour
         return null;
     }
 
-    // Randomly select an adjacent floor
     string GetNextFloor()
     {
         if (monsterFloor == "House Basement")
@@ -222,7 +231,7 @@ public class HouseMonsterManager : MonoBehaviour
 
         if (monsterFloor == "House")
         {
-            return Random.value < 0.5f
+            return Random.Range(0, 2) == 0
                 ? "House Basement"
                 : "House Floor 2";
         }
@@ -230,7 +239,6 @@ public class HouseMonsterManager : MonoBehaviour
         return monsterFloor;
     }
 
-    // Assign the monster's next staircase
     void AssignStairDestination(HouseMonsterAI monsterAI)
     {
         string nextFloor = GetNextFloor();
@@ -350,6 +358,12 @@ public class HouseMonsterManager : MonoBehaviour
         }
 
         monsterFloor = nextFloor;
+
+        if (monsterFloor == "House Basement")
+            nextUpperOrLowerFloor = "House Floor 2";
+
+        else if (monsterFloor == "House Floor 2")
+            nextUpperOrLowerFloor = "House Basement";
 
         arrivalPoint = GetStairName(
             monsterFloor,

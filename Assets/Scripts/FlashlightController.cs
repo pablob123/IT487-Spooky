@@ -1,5 +1,5 @@
 using UnityEngine;
-using UnityEngine.Rendering.Universal; 
+using UnityEngine.Rendering.Universal;
 
 public class FlashlightController : MonoBehaviour
 {
@@ -16,20 +16,45 @@ public class FlashlightController : MonoBehaviour
     public bool hasFlashlight = false;
     private Vector2 facingDirection = Vector2.down;
 
+    private PlayerMovement player;
+    private bool wasHidden = false;
+
     void Start()
     {
-
         if (inventoryManager == null)
             inventoryManager = FindAnyObjectByType<InventoryManager>();
-
 
         if (flashlight != null)
             flashlight.enabled = isOn;
 
+        player = GetComponentInParent<PlayerMovement>();
     }
 
     void Update()
     {
+        if (player != null && player.isHidden)
+        {
+            if (flashlight != null)
+                flashlight.enabled = false;
+
+            if (playerLight != null)
+                playerLight.SetActive(false);
+
+            wasHidden = true;
+            return;
+        }
+
+        if (wasHidden)
+        {
+            if (flashlight != null)
+                flashlight.enabled = isOn;
+
+            if (playerLight != null)
+                playerLight.SetActive(!isOn && KitchenTrigger.powerOut);
+
+            wasHidden = false;
+        }
+
         HandleToggle();
         UpdateDirection();
         RotateFlashlight();
@@ -37,7 +62,7 @@ public class FlashlightController : MonoBehaviour
 
     private void HandleToggle()
     {
-        if (!hasFlashlight) return; 
+        if (!hasFlashlight) return;
 
         if (Input.GetKeyDown(toggleKey) && flashlight != null)
         {
@@ -50,20 +75,24 @@ public class FlashlightController : MonoBehaviour
     }
 
     private void UpdateDirection()
-    {     
-            float x = Input.GetAxisRaw("Horizontal");
-            float y = Input.GetAxisRaw("Vertical");
-            Vector2 moveInput = new Vector2(x, y);
+    {
+        float x = Input.GetAxisRaw("Horizontal");
+        float y = Input.GetAxisRaw("Vertical");
+        Vector2 moveInput = new Vector2(x, y);
 
-            if (moveInput.sqrMagnitude > 0.01f)
-                facingDirection = moveInput.normalized;
-      
+        if (moveInput.sqrMagnitude > 0.01f)
+            facingDirection = moveInput.normalized;
     }
 
     private void RotateFlashlight()
     {
-        float targetAngle = Mathf.Atan2(facingDirection.y, facingDirection.x) * Mathf.Rad2Deg - 90f;
-        Quaternion targetRotation = Quaternion.Euler(0f, 0f, targetAngle);
+        float targetAngle = Mathf.Atan2(
+            facingDirection.y,
+            facingDirection.x
+        ) * Mathf.Rad2Deg - 90f;
+
+        Quaternion targetRotation =
+            Quaternion.Euler(0f, 0f, targetAngle);
 
         transform.rotation = Quaternion.RotateTowards(
             transform.rotation,

@@ -12,6 +12,7 @@ public class PlayerMovement : MonoBehaviour
     private Vector2 lastMoveDirection = Vector2.down;
 
     public bool isMovementLocked = false;
+    public bool isHidden = false;
 
     public bool isAutoWalking = false;
     public Transform autoWalkTarget;
