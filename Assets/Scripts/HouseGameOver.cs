@@ -8,6 +8,8 @@ public class HouseGameOver : MonoBehaviour
     public bool isGameOver = false;
 
     public static bool retryFromBreaker = false;
+    public static bool retryFromMonster = false;
+    public static Vector3 monsterCheckpointPosition;
 
     public void TriggerGameOver()
     {
@@ -47,7 +49,13 @@ public class HouseGameOver : MonoBehaviour
 
     public void RestartHouse()
     {
-        retryFromBreaker = BreakerInteraction.hasInspected;
+        retryFromMonster =
+            PlayerManager.Instance != null &&
+            PlayerManager.Instance.mainGameStarted;
+
+        retryFromBreaker =
+            !retryFromMonster &&
+            BreakerInteraction.hasInspected;
 
         if (HouseMonsterManager.Instance != null)
         {

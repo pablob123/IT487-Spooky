@@ -11,7 +11,6 @@ public class BreakerInteraction : MonoBehaviour, IInteractable
         hasInspected ? "" : "E to Inspect";
 
     public static bool hasInspected = false;
-
     public static bool hasRepaired = false;
 
     public bool Interact(Interactor interactor)
@@ -71,6 +70,11 @@ public class BreakerInteraction : MonoBehaviour, IInteractable
     {
         Light2D houseLight = GameObject.Find("HouseLight")
             .GetComponent<Light2D>();
+
+        if (HouseMonsterManager.Instance != null)
+        {
+            HouseMonsterManager.Instance.DespawnMonster();
+        }
 
         houseLight.intensity = 1f;
         yield return new WaitForSeconds(0.3f);

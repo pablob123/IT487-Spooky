@@ -16303,6 +16303,10 @@ PrefabInstance:
       propertyPath: m_Name
       value: LadderBottom
       objectReference: {fileID: 0}
+    - target: {fileID: 8546422607359798276, guid: 520d3e8a178f56445bbd16480686eef2, type: 3}
+      propertyPath: m_Layer
+      value: 6
+      objectReference: {fileID: 0}
     - target: {fileID: 8990552169470402941, guid: 520d3e8a178f56445bbd16480686eef2, type: 3}
       propertyPath: m_LocalPosition.x
       value: 15.21

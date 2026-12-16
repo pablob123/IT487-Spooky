@@ -56,6 +56,10 @@ public class HouseMonsterManager : MonoBehaviour
 
     void Update()
     {
+        // Pause offscreen monster behavior during dialogue
+        if (HouseDialogueManager.IsDialogueActive)
+            return;
+
         if (!monsterUnlocked)
             return;
 
@@ -129,6 +133,61 @@ public class HouseMonsterManager : MonoBehaviour
 
             hasSavedPosition = true;
         }
+    }
+
+    public void DespawnMonster()
+    {
+        monsterUnlocked = false;
+
+        // Cancel any active pursuit
+        isFollowingPlayer = false;
+        pursuitFloor = null;
+        pursuitTimer = 0f;
+
+        // Clear saved movement information
+        hasSavedPosition = false;
+        offscreenElapsedTime = 0f;
+        offscreenTimer = 0f;
+
+        // Remove the active monster
+        if (currentMonster != null)
+        {
+            currentMonster.SetActive(false);
+            Destroy(currentMonster);
+            currentMonster = null;
+        }
+
+        Debug.Log("Monster despawned. Power restored.");
+    }
+
+    public void RespawnMonster()
+    {
+        monsterUnlocked = true;
+
+        monsterFloor = "House Basement";
+        arrivalPoint = "MonsterStairsToFirstFloor";
+
+        nextUpperOrLowerFloor = "House Floor 2";
+
+        if (currentMonster != null)
+        {
+            currentMonster.SetActive(false);
+            Destroy(currentMonster);
+            currentMonster = null;
+        }
+
+        hasSavedPosition = false;
+        offscreenElapsedTime = 0f;
+
+        isFollowingPlayer = false;
+        pursuitFloor = null;
+        pursuitTimer = 0f;
+
+        ResetTimer();
+
+        SpawnMonster();
+
+        Debug.Log("Monster returned to the basement.");
     }
 
     public void UnlockMonster(GameObject monster)
@@ -268,6 +327,10 @@ public class HouseMonsterManager : MonoBehaviour
     // Follow the player during a chase
     public void OnPlayerChangedFloor(string destinationFloor)
     {
+        // Do not initiate pursuit during dialogue
+        if (HouseDialogueManager.IsDialogueActive)
+            return;
+
         if (!monsterUnlocked || currentMonster == null)
             return;
 
@@ -328,6 +391,13 @@ public class HouseMonsterManager : MonoBehaviour
 
     public void ChangeMonsterFloor()
     {
+        if (!monsterUnlocked)
+            return;
+
+        // Prevent floor changes during dialogue
+        if (HouseDialogueManager.IsDialogueActive)
+            return;
+
         string previousFloor = monsterFloor;
         string nextFloor = GetNextFloor();
 
