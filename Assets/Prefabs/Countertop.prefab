@@ -11,6 +11,7 @@ GameObject:
   - component: {fileID: 8684239833800130941}
   - component: {fileID: 4698804455315157916}
   - component: {fileID: 6970796444295193773}
+  - component: {fileID: 7688495899415830983}
   m_Layer: 0
   m_Name: Countertop
   m_TagString: Untagged
@@ -139,3 +140,149 @@ BoxCollider2D:
   m_AutoTiling: 0
   m_Size: {x: 3.8125, y: 3.125}
   m_EdgeRadius: 0
+--- !u!114 &7688495899415830983
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1688420379940718364}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 7db70e0ea77f5ac47a8f4565a9406397, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Unity.RenderPipelines.Universal.2D.Runtime::UnityEngine.Rendering.Universal.ShadowCaster2D
+  m_ShadowGroup: 0
+  m_Priority: 0
+  m_ComponentVersion: 6
+  m_HasRenderer: 0
+  m_UseRendererSilhouette: 1
+  m_CastsShadows: 1
+  m_SelfShadows: 0
+  m_AlphaCutoff: 0.1
+  m_ApplyToSortingLayers: 00000000i
+  m_ShapePath:
+  - {x: -1.90625, y: -1.5625, z: 0}
+  - {x: -1.90625, y: 1.5625, z: 0}
+  - {x: 1.90625, y: 1.5625, z: 0}
+  - {x: 1.90625, y: -1.5625, z: 0}
+  m_ShapePathHash: 0
+  m_InstanceId: 0
+  m_ShadowShape2DComponent: {fileID: 4698804455315157916}
+  m_ShadowShape2DProvider:
+    rid: 6627440868417077324
+  m_ShadowCastingSource: 2
+  m_ShadowMesh:
+    rid: 6627440868417077325
+  m_CastingOption: 1
+  m_PreviousTrimEdge: 0
+  m_PreviousEdgeProcessing: -1
+  m_PreviousShadowCastingSource: -1
+  m_PreviousShadowShape2DSource: {fileID: 0}
+  m_PreviousShadowShape2DProviderHash: 0
+  m_SelectionSources:
+    rid: 6627440868417077326
+  references:
+    version: 2
+    RefIds:
+    - rid: -2
+      type: {class: , ns: , asm: }
+    - rid: 6627440868417077324
+      type: {class: ShadowShape2DProvider_SpriteRenderer, ns: UnityEngine.Rendering.Universal, asm: Unity.RenderPipelines.Universal.2D.Runtime}
+      data: 
+    - rid: 6627440868417077325
+      type: {class: ShadowMesh2D, ns: UnityEngine.Rendering.Universal, asm: Unity.RenderPipelines.Universal.2D.Runtime}
+      data:
+        m_Vertices:
+        - position: {x: 1.8062439, y: -0.43034363, z: 0}
+          tangent: {x: -1, y: 0, z: 1.8062439, w: 1.4624939}
+        - position: {x: 1.8062439, y: 1.4624939, z: 0}
+          tangent: {x: -1, y: 0, z: -1.8062439, w: 1.4624939}
+        - position: {x: -1.8062439, y: 1.4624939, z: 0}
+          tangent: {x: -1, y: 0, z: -1.8062439, w: -1.4624939}
+        - position: {x: -1.8062439, y: -1.4624939, z: 0}
+          tangent: {x: -1, y: 0, z: -0.98661804, w: -1.4624939}
+        - position: {x: -0.98661804, y: -1.4624939, z: 0}
+          tangent: {x: -1, y: 0, z: 1.8062439, w: -0.43034363}
+        - position: {x: 1.8062439, y: -0.43034363, z: 0}
+          tangent: {x: 0, y: 0, z: 1.8062439, w: 1.4624939}
+        - position: {x: 1.8062439, y: 1.4624939, z: 0}
+          tangent: {x: 0, y: 0, z: 1.8062439, w: -0.43034363}
+        - position: {x: 1.8062439, y: -0.43034363, z: 0}
+          tangent: {x: 1, y: 0, z: -0.98661804, w: -1.4624939}
+        - position: {x: 1.8062439, y: -0.43034363, z: 0}
+          tangent: {x: 3, y: 0, z: -1.8062439, w: 1.4624939}
+        - position: {x: 1.8062439, y: 1.4624939, z: 0}
+          tangent: {x: 0, y: 0, z: -1.8062439, w: 1.4624939}
+        - position: {x: -1.8062439, y: 1.4624939, z: 0}
+          tangent: {x: 0, y: 0, z: 1.8062439, w: 1.4624939}
+        - position: {x: 1.8062439, y: 1.4624939, z: 0}
+          tangent: {x: 1, y: 0, z: 1.8062439, w: -0.43034363}
+        - position: {x: 1.8062439, y: 1.4624939, z: 0}
+          tangent: {x: 3, y: 0, z: -1.8062439, w: -1.4624939}
+        - position: {x: -1.8062439, y: 1.4624939, z: 0}
+          tangent: {x: 0, y: 0, z: -1.8062439, w: -1.4624939}
+        - position: {x: -1.8062439, y: -1.4624939, z: 0}
+          tangent: {x: 0, y: 0, z: -1.8062439, w: 1.4624939}
+        - position: {x: -1.8062439, y: 1.4624939, z: 0}
+          tangent: {x: 1, y: 0, z: 1.8062439, w: 1.4624939}
+        - position: {x: -1.8062439, y: 1.4624939, z: 0}
+          tangent: {x: 3, y: 0, z: -0.98661804, w: -1.4624939}
+        - position: {x: -1.8062439, y: -1.4624939, z: 0}
+          tangent: {x: 0, y: 0, z: -0.98661804, w: -1.4624939}
+        - position: {x: -0.98661804, y: -1.4624939, z: 0}
+          tangent: {x: 0, y: 0, z: -1.8062439, w: -1.4624939}
+        - position: {x: -1.8062439, y: -1.4624939, z: 0}
+          tangent: {x: 1, y: 0, z: -1.8062439, w: 1.4624939}
+        - position: {x: -1.8062439, y: -1.4624939, z: 0}
+          tangent: {x: 3, y: 0, z: 1.8062439, w: -0.43034363}
+        - position: {x: -0.98661804, y: -1.4624939, z: 0}
+          tangent: {x: 0, y: 0, z: 1.8062439, w: -0.43034363}
+        - position: {x: 1.8062439, y: -0.43034363, z: 0}
+          tangent: {x: 0, y: 0, z: -0.98661804, w: -1.4624939}
+        - position: {x: -0.98661804, y: -1.4624939, z: 0}
+          tangent: {x: 1, y: 0, z: -1.8062439, w: -1.4624939}
+        - position: {x: -0.98661804, y: -1.4624939, z: 0}
+          tangent: {x: 3, y: 0, z: 1.8062439, w: 1.4624939}
+        m_Indices: 00000000050000000600000006000000010000000000000001000000090000000a0000000a0000000200000001000000020000000d0000000e0000000e0000000300000002000000030000001100000012000000120000000400000003000000040000001500000016000000160000000000000004000000000000000700000008000000010000000b0000000c000000020000000f00000010000000030000001300000014000000040000001700000018000000i
+        m_IsTransformable: 1
+        m_LocalBounds:
+          m_Center: {x: 0, y: 0, z: 0}
+          m_Extent: {x: 1.8062439, y: 1.4624939, z: 0}
+        m_EdgeProcessing: 1
+        m_TrimEdge: 0.1
+        m_FlipX: 0
+        m_FlipY: 0
+        m_InitialTrim: 0.1
+    - rid: 6627440868417077326
+      type: {class: Shadow2DProviderSources, ns: UnityEngine.Rendering.Universal, asm: Unity.RenderPipelines.Universal.2D.Runtime}
+      data:
+        m_SelectedHashCode: 0
+        m_SelectedSource:
+          rid: -2
+        m_Provider2DCache:
+          rid: 6627440868417077328
+    - rid: 6627440868417077328
+      type: {class: 'Provider2DCache`1[[UnityEngine.Rendering.Universal.ShadowShape2DProvider, Unity.RenderPipelines.Universal.2D.Runtime]]', ns: UnityEngine.Rendering.Universal, asm: Unity.RenderPipelines.Universal.2D.Runtime}
+      data:
+        m_Cache:
+        - m_Key:
+            m_TypeName: ShadowShape2DProvider_Collider2D
+            m_Component: {fileID: 6970796444295193773}
+            m_UsesComponent: 1
+          m_Value:
+            m_Provider:
+              rid: 6627440868417077329
+        - m_Key:
+            m_TypeName: ShadowShape2DProvider_SpriteRenderer
+            m_Component: {fileID: 4698804455315157916}
+            m_UsesComponent: 1
+          m_Value:
+            m_Provider:
+              rid: 6627440868417077330
+    - rid: 6627440868417077329
+      type: {class: ShadowShape2DProvider_Collider2D, ns: UnityEngine.Rendering.Universal, asm: Unity.RenderPipelines.Universal.2D.Runtime}
+      data: 
+    - rid: 6627440868417077330
+      type: {class: ShadowShape2DProvider_SpriteRenderer, ns: UnityEngine.Rendering.Universal, asm: Unity.RenderPipelines.Universal.2D.Runtime}
+      data: 

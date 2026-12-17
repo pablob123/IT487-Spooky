@@ -11,6 +11,7 @@ GameObject:
   - component: {fileID: 1436548167801427309}
   - component: {fileID: 2385345379696599774}
   - component: {fileID: 8775717927727009564}
+  - component: {fileID: 9007125889211569903}
   m_Layer: 0
   m_Name: Box1
   m_TagString: Untagged
@@ -139,3 +140,168 @@ BoxCollider2D:
   m_AutoTiling: 0
   m_Size: {x: 1.0625, y: 1.375}
   m_EdgeRadius: 0
+--- !u!114 &9007125889211569903
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 2567565860717324118}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 7db70e0ea77f5ac47a8f4565a9406397, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Unity.RenderPipelines.Universal.2D.Runtime::UnityEngine.Rendering.Universal.ShadowCaster2D
+  m_ShadowGroup: 0
+  m_Priority: 0
+  m_ComponentVersion: 6
+  m_HasRenderer: 0
+  m_UseRendererSilhouette: 1
+  m_CastsShadows: 1
+  m_SelfShadows: 0
+  m_AlphaCutoff: 0.1
+  m_ApplyToSortingLayers: 00000000i
+  m_ShapePath:
+  - {x: -1.28125, y: -0.875, z: 0}
+  - {x: -1.28125, y: 0.87500006, z: 0}
+  - {x: 1.28125, y: 0.87500006, z: 0}
+  - {x: 1.28125, y: -0.875, z: 0}
+  m_ShapePathHash: 0
+  m_InstanceId: 0
+  m_ShadowShape2DComponent: {fileID: 5472479873717298466, guid: 887cb465f836c664a81a049a80162470, type: 3}
+  m_ShadowShape2DProvider:
+    rid: 6627440868417077264
+  m_ShadowCastingSource: 2
+  m_ShadowMesh:
+    rid: 6627440868417077259
+  m_CastingOption: 1
+  m_PreviousTrimEdge: 0
+  m_PreviousEdgeProcessing: -1
+  m_PreviousShadowCastingSource: -1
+  m_PreviousShadowShape2DSource: {fileID: 0}
+  m_PreviousShadowShape2DProviderHash: 0
+  m_SelectionSources:
+    rid: 6627440868417077260
+  references:
+    version: 2
+    RefIds:
+    - rid: 6627440868417077259
+      type: {class: ShadowMesh2D, ns: UnityEngine.Rendering.Universal, asm: Unity.RenderPipelines.Universal.2D.Runtime}
+      data:
+        m_Vertices:
+        - position: {x: 1.2012482, y: 0.10284424, z: 0}
+          tangent: {x: -1, y: 0, z: 1.0405426, w: 0.37069702}
+        - position: {x: 1.0405426, y: 0.37069702, z: 0}
+          tangent: {x: -1, y: 0, z: -0.26268005, w: 0.79499817}
+        - position: {x: -0.26268005, y: 0.79499817, z: 0}
+          tangent: {x: -1, y: 0, z: -1.2012482, w: 0.79499817}
+        - position: {x: -1.2012482, y: 0.79499817, z: 0}
+          tangent: {x: -1, y: 0, z: -1.2012482, w: -0.79499817}
+        - position: {x: -1.2012482, y: -0.79499817, z: 0}
+          tangent: {x: -1, y: 0, z: 1.2012482, w: -0.79499817}
+        - position: {x: 1.2012482, y: -0.79499817, z: 0}
+          tangent: {x: -1, y: 0, z: 1.2012482, w: 0.10284424}
+        - position: {x: 1.2012482, y: 0.10284424, z: 0}
+          tangent: {x: 0, y: 0, z: 1.0405426, w: 0.37069702}
+        - position: {x: 1.0405426, y: 0.37069702, z: 0}
+          tangent: {x: 0, y: 0, z: 1.2012482, w: 0.10284424}
+        - position: {x: 1.2012482, y: 0.10284424, z: 0}
+          tangent: {x: 1, y: 0, z: 1.2012482, w: -0.79499817}
+        - position: {x: 1.2012482, y: 0.10284424, z: 0}
+          tangent: {x: 3, y: 0, z: -0.26268005, w: 0.79499817}
+        - position: {x: 1.0405426, y: 0.37069702, z: 0}
+          tangent: {x: 0, y: 0, z: -0.26268005, w: 0.79499817}
+        - position: {x: -0.26268005, y: 0.79499817, z: 0}
+          tangent: {x: 0, y: 0, z: 1.0405426, w: 0.37069702}
+        - position: {x: 1.0405426, y: 0.37069702, z: 0}
+          tangent: {x: 1, y: 0, z: 1.2012482, w: 0.10284424}
+        - position: {x: 1.0405426, y: 0.37069702, z: 0}
+          tangent: {x: 3, y: 0, z: -1.2012482, w: 0.79499817}
+        - position: {x: -0.26268005, y: 0.79499817, z: 0}
+          tangent: {x: 0, y: 0, z: -1.2012482, w: 0.79499817}
+        - position: {x: -1.2012482, y: 0.79499817, z: 0}
+          tangent: {x: 0, y: 0, z: -0.26268005, w: 0.79499817}
+        - position: {x: -0.26268005, y: 0.79499817, z: 0}
+          tangent: {x: 1, y: 0, z: 1.0405426, w: 0.37069702}
+        - position: {x: -0.26268005, y: 0.79499817, z: 0}
+          tangent: {x: 3, y: 0, z: -1.2012482, w: -0.79499817}
+        - position: {x: -1.2012482, y: 0.79499817, z: 0}
+          tangent: {x: 0, y: 0, z: -1.2012482, w: -0.79499817}
+        - position: {x: -1.2012482, y: -0.79499817, z: 0}
+          tangent: {x: 0, y: 0, z: -1.2012482, w: 0.79499817}
+        - position: {x: -1.2012482, y: 0.79499817, z: 0}
+          tangent: {x: 1, y: 0, z: -0.26268005, w: 0.79499817}
+        - position: {x: -1.2012482, y: 0.79499817, z: 0}
+          tangent: {x: 3, y: 0, z: 1.2012482, w: -0.79499817}
+        - position: {x: -1.2012482, y: -0.79499817, z: 0}
+          tangent: {x: 0, y: 0, z: 1.2012482, w: -0.79499817}
+        - position: {x: 1.2012482, y: -0.79499817, z: 0}
+          tangent: {x: 0, y: 0, z: -1.2012482, w: -0.79499817}
+        - position: {x: -1.2012482, y: -0.79499817, z: 0}
+          tangent: {x: 1, y: 0, z: -1.2012482, w: 0.79499817}
+        - position: {x: -1.2012482, y: -0.79499817, z: 0}
+          tangent: {x: 3, y: 0, z: 1.2012482, w: 0.10284424}
+        - position: {x: 1.2012482, y: -0.79499817, z: 0}
+          tangent: {x: 0, y: 0, z: 1.2012482, w: 0.10284424}
+        - position: {x: 1.2012482, y: 0.10284424, z: 0}
+          tangent: {x: 0, y: 0, z: 1.2012482, w: -0.79499817}
+        - position: {x: 1.2012482, y: -0.79499817, z: 0}
+          tangent: {x: 1, y: 0, z: -1.2012482, w: -0.79499817}
+        - position: {x: 1.2012482, y: -0.79499817, z: 0}
+          tangent: {x: 3, y: 0, z: 1.0405426, w: 0.37069702}
+        m_Indices: 000000000600000007000000070000000100000000000000010000000a0000000b0000000b0000000200000001000000020000000e0000000f0000000f0000000300000002000000030000001200000013000000130000000400000003000000040000001600000017000000170000000500000004000000050000001a0000001b0000001b0000000000000005000000000000000800000009000000010000000c0000000d000000020000001000000011000000030000001400000015000000040000001800000019000000050000001c0000001d000000i
+        m_IsTransformable: 1
+        m_LocalBounds:
+          m_Center: {x: 0, y: 0, z: 0}
+          m_Extent: {x: 1.2012482, y: 0.79499817, z: 0}
+        m_EdgeProcessing: 1
+        m_TrimEdge: 0.08
+        m_FlipX: 0
+        m_FlipY: 0
+        m_InitialTrim: 0.08
+    - rid: 6627440868417077260
+      type: {class: Shadow2DProviderSources, ns: UnityEngine.Rendering.Universal, asm: Unity.RenderPipelines.Universal.2D.Runtime}
+      data:
+        m_SelectedHashCode: -1382475489
+        m_SelectedSource:
+          rid: 6627440868417077277
+        m_Provider2DCache:
+          rid: 6627440868417077262
+    - rid: 6627440868417077262
+      type: {class: 'Provider2DCache`1[[UnityEngine.Rendering.Universal.ShadowShape2DProvider, Unity.RenderPipelines.Universal.2D.Runtime]]', ns: UnityEngine.Rendering.Universal, asm: Unity.RenderPipelines.Universal.2D.Runtime}
+      data:
+        m_Cache:
+        - m_Key:
+            m_TypeName: ShadowShape2DProvider_Collider2D
+            m_Component: {fileID: 374594008929423831, guid: 887cb465f836c664a81a049a80162470, type: 3}
+            m_UsesComponent: 1
+          m_Value:
+            m_Provider:
+              rid: 6627440868417077263
+        - m_Key:
+            m_TypeName: ShadowShape2DProvider_SpriteRenderer
+            m_Component: {fileID: 5472479873717298466, guid: 887cb465f836c664a81a049a80162470, type: 3}
+            m_UsesComponent: 1
+          m_Value:
+            m_Provider:
+              rid: 6627440868417077264
+    - rid: 6627440868417077263
+      type: {class: ShadowShape2DProvider_Collider2D, ns: UnityEngine.Rendering.Universal, asm: Unity.RenderPipelines.Universal.2D.Runtime}
+      data: 
+    - rid: 6627440868417077264
+      type: {class: ShadowShape2DProvider_SpriteRenderer, ns: UnityEngine.Rendering.Universal, asm: Unity.RenderPipelines.Universal.2D.Runtime}
+      data: 
+    - rid: 6627440868417077277
+      type: {class: Shadow2DProviderSource, ns: UnityEngine.Rendering.Universal, asm: Unity.RenderPipelines.Universal.2D.Runtime}
+      data:
+        m_HashCode: -1382475489
+        m_SourceType: 2
+        m_MenuPriority: 1
+        m_MenuName:
+          m_Text: SpriteRenderer
+          m_Image: {fileID: 0}
+          m_Tooltip: Implemented by ShadowShape2DProvider_SpriteRenderer
+          m_TextWithWhitespace: "SpriteRenderer\u200B"
+        m_Provider:
+          rid: 6627440868417077264
+        m_Component: {fileID: 5472479873717298466, guid: 887cb465f836c664a81a049a80162470, type: 3}
