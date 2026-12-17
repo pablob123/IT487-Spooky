@@ -308,17 +308,17 @@ MonoBehaviour:
   chaseMusic: {fileID: 3681031174439672903}
   visionLight: {fileID: 20177443908122923}
   stairDestination: {fileID: 0}
-  minRoamTime: 20
-  maxRoamTime: 35
+  minRoamTime: 15
+  maxRoamTime: 30
   stairReachDistance: 0.3
   isGoingToStairs: 0
-  searchRadius: 10
+  searchRadius: 20
   searchLocations: 3
   searchWaitTime: 2
   isInvestigating: 0
   wardrobeCheckChance: 0.3
-  wardrobeCheckTime: 5
-  wardrobeSearchRadius: 20
+  wardrobeCheckTime: 10
+  wardrobeSearchRadius: 50
   wardrobeReachDistance: 1.5
   isCheckingWardrobe: 0
 --- !u!114 &8868613149705687622
