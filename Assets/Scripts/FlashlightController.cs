@@ -19,6 +19,8 @@ public class FlashlightController : MonoBehaviour
     private PlayerMovement player;
     private bool wasHidden = false;
 
+    private bool testingMode = false;
+
     void Start()
     {
         if (inventoryManager == null)
@@ -32,6 +34,10 @@ public class FlashlightController : MonoBehaviour
 
     void Update()
     {
+#if UNITY_EDITOR
+        HandleTestingMode();
+#endif
+
         if (player != null && player.isHidden)
         {
             if (flashlight != null)
@@ -50,7 +56,8 @@ public class FlashlightController : MonoBehaviour
                 flashlight.enabled = isOn;
 
             if (playerLight != null)
-                playerLight.SetActive(!isOn && KitchenTrigger.powerOut);
+                playerLight.SetActive(!isOn &&
+                    (KitchenTrigger.powerOut || testingMode));
 
             wasHidden = false;
         }
@@ -60,9 +67,49 @@ public class FlashlightController : MonoBehaviour
         RotateFlashlight();
     }
 
+    private void HandleTestingMode()
+    {
+        if (Input.GetKeyDown(KeyCode.F8))
+        {
+            testingMode = !testingMode;
+
+            if (!hasFlashlight && !testingMode)
+            {
+                isOn = false;
+
+                if (flashlight != null)
+                    flashlight.enabled = false;
+            }
+
+            Debug.Log("Flashlight testing mode: " + testingMode);
+        }
+
+        // Keep testing darkness active across floor changes
+        if (testingMode || Input.GetKeyDown(KeyCode.F8))
+        {
+            GameObject houseLight = GameObject.Find("HouseLight");
+
+            if (houseLight != null)
+            {
+                Light2D light = houseLight.GetComponent<Light2D>();
+
+                if (light != null)
+                {
+                    light.intensity =
+                        testingMode || KitchenTrigger.powerOut
+                        ? 0.05f : 1f;
+                }
+            }
+
+            if (playerLight != null)
+                playerLight.SetActive(!isOn &&
+                    (testingMode || KitchenTrigger.powerOut));
+        }
+    }
+
     private void HandleToggle()
     {
-        if (!hasFlashlight) return;
+        if (!hasFlashlight && !testingMode) return;
 
         if (Input.GetKeyDown(toggleKey) && flashlight != null)
         {
@@ -70,7 +117,8 @@ public class FlashlightController : MonoBehaviour
             flashlight.enabled = isOn;
 
             if (playerLight != null)
-                playerLight.SetActive(!isOn && KitchenTrigger.powerOut);
+                playerLight.SetActive(!isOn &&
+                    (KitchenTrigger.powerOut || testingMode));
         }
     }
 
