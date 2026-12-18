@@ -14,6 +14,11 @@ public class HouseDialogueManager : MonoBehaviour
     public AudioClip typingSound;
     public float typingSpeed = 0.04f;
 
+    [Header("Ending Fade")]
+    public CanvasGroup fadePanel;
+    public float fadeDuration = 3f;
+    public float endingDelay = 1f;
+
     [Header("Monster Dialogue")]
     public float monsterPitch = 0.6f;
     public float monsterTypingSpeed = 0.07f;
@@ -42,6 +47,13 @@ public class HouseDialogueManager : MonoBehaviour
         "If you want to survive, you must find a way to escape this house.",
     };
 
+    public string[] endingDialogue =
+    {
+    "Did you really think you could escape?",
+    "There is no way out.",
+    "You will be trapped here... forever."
+    };
+
     private bool wakingUp = false;
 
     private string[] currentDialogue;
@@ -53,10 +65,18 @@ public class HouseDialogueManager : MonoBehaviour
 
     private static HouseDialogueManager instance;
 
+    private bool waitingForPickupAudio = false;
+
     public static bool IsDialogueActive =>
         instance != null &&
-        instance.dialoguePanel != null &&
-        instance.dialoguePanel.activeSelf;
+        (instance.waitingForPickupAudio ||
+        (instance.dialoguePanel != null &&
+        instance.dialoguePanel.activeSelf));
+
+    public static bool IsTVDialogue = false;
+
+    public static bool ShouldPauseMonster =>
+        IsDialogueActive && !IsTVDialogue;
 
     void Awake()
     {
@@ -72,6 +92,8 @@ public class HouseDialogueManager : MonoBehaviour
 
     void Start()
     {
+        DrawerInteraction.ResetDrawers();
+
         originalTextColor = dialogueText.color;
         originalPitch = typingAudio.pitch;
 
@@ -111,7 +133,6 @@ public class HouseDialogueManager : MonoBehaviour
         StartDialogue(openingDialogue);
     }
 
-    // NEW: Restore checkpoint after monster dialogue
     IEnumerator RestoreMonsterCheckpoint()
     {
         BedInteraction.hasSlept = true;
@@ -131,13 +152,13 @@ public class HouseDialogueManager : MonoBehaviour
 
         yield return null;
 
-        // Restore main game progression
         PlayerManager.Instance.mainGameStarted = true;
+
+        PlayerManager.Instance.GenerateSafePuzzle();
 
         PlayerManager.Instance.hasAtticKey = false;
         PlayerManager.Instance.atticUnlocked = false;
 
-        // Restore darkness
         GameObject houseLight = GameObject.Find("HouseLight");
 
         if (houseLight != null)
@@ -152,9 +173,10 @@ public class HouseDialogueManager : MonoBehaviour
 
         if (player != null)
         {
-            // Restore saved checkpoint position
             player.transform.position =
                 HouseGameOver.monsterCheckpointPosition;
+
+            player.transform.position = new Vector3(-3f, -4f, 0f);
 
             playerMovement =
                 player.GetComponent<PlayerMovement>();
@@ -241,6 +263,8 @@ public class HouseDialogueManager : MonoBehaviour
 
         if (player != null)
         {
+            player.transform.position = new Vector3(-3f, -4f, 0f);
+
             playerMovement =
                 player.GetComponent<PlayerMovement>();
 
@@ -289,6 +313,35 @@ public class HouseDialogueManager : MonoBehaviour
     public void StartMonsterDialogue()
     {
         StartDialogue(monsterDialogue, true, true);
+    }
+
+    public void StartEndingDialogue()
+    {
+        StartDialogue(endingDialogue, true, true);
+    }
+
+    public void StartPickupDialogue(string[] lines)
+    {
+        if (IsDialogueActive)
+            return;
+
+        StartCoroutine(PickupDialogue(lines));
+    }
+
+    private IEnumerator PickupDialogue(string[] lines)
+    {
+        playerMovement.isMovementLocked = true;
+
+        ItemPickupAudio pickupAudio =
+            playerMovement.GetComponentInChildren<ItemPickupAudio>();
+
+        if (pickupAudio != null)
+        {
+            float duration = pickupAudio.PlayPickupSound();
+            yield return new WaitForSeconds(duration);
+        }
+
+        StartDialogue(lines);
     }
 
     public void StartDialogue(
@@ -356,6 +409,24 @@ public class HouseDialogueManager : MonoBehaviour
             {
                 dialoguePanel.SetActive(false);
 
+                if (PlayerManager.Instance != null &&
+                    PlayerManager.Instance.endingStarted)
+                {
+                    monsterSpeaking = false;
+
+                    typingAudio.Stop();
+                    typingAudio.pitch = originalPitch;
+                    dialogueText.color = originalTextColor;
+
+                    playerMovement.isMovementLocked = true;
+
+                    Debug.Log("Ending dialogue finished.");
+
+                    StartCoroutine(FadeToBlack());
+
+                    return;
+                }
+
                 if (!openingFinished)
                 {
                     objectiveText.SetActive(true);
@@ -375,7 +446,6 @@ public class HouseDialogueManager : MonoBehaviour
                     wakingUp = false;
                 }
 
-                // Monster finished speaking
                 if (monsterSpeaking)
                 {
                     objectiveText.GetComponent<TMP_Text>().text =
@@ -385,12 +455,13 @@ public class HouseDialogueManager : MonoBehaviour
 
                     monsterSpeaking = false;
 
-                    // Restore original dialogue settings
                     typingAudio.Stop();
                     typingAudio.pitch = originalPitch;
                     dialogueText.color = originalTextColor;
 
                     PlayerManager.Instance.mainGameStarted = true;
+
+                    PlayerManager.Instance.GenerateSafePuzzle();
 
                     GameObject player =
                         GameObject.FindGameObjectWithTag("Player");
@@ -403,7 +474,6 @@ public class HouseDialogueManager : MonoBehaviour
 
                     Debug.Log("Second checkpoint activated.");
 
-                    // Respawn monster in basement
                     if (HouseMonsterManager.Instance != null)
                     {
                         HouseMonsterManager.Instance.RespawnMonster();
@@ -432,11 +502,71 @@ public class HouseDialogueManager : MonoBehaviour
 
             yield return new WaitForSeconds(
                 monsterSpeaking
-                    ? monsterTypingSpeed
-                    : typingSpeed
+                ? monsterTypingSpeed
+                : typingSpeed
             );
         }
 
         isTyping = false;
+    }
+    public void StartTVDialogue(string[] lines)
+    {
+        if (IsDialogueActive)
+            return;
+
+        StartDialogue(lines);
+
+        IsTVDialogue = IsDialogueActive;
+    }
+
+    public void InterruptTVDialogue()
+    {
+        if (!IsTVDialogue)
+            return;
+
+        if (typingCoroutine != null)
+            StopCoroutine(typingCoroutine);
+
+        isTyping = false;
+        IsTVDialogue = false;
+
+        dialoguePanel.SetActive(false);
+
+        if (playerMovement != null)
+            playerMovement.isMovementLocked = false;
+    }
+    public void SetObjective(string objective)
+    {
+        objectiveText.GetComponent<TMP_Text>().text =
+            "Objective: " + objective;
+
+        objectiveText.SetActive(true);
+    }
+    private IEnumerator FadeToBlack()
+    {
+        yield return new WaitForSeconds(endingDelay);
+
+        objectiveText.SetActive(false);
+
+        fadePanel.gameObject.SetActive(true);
+        fadePanel.transform.SetAsLastSibling();
+        fadePanel.alpha = 0f;
+
+        float timer = 0f;
+
+        while (timer < fadeDuration)
+        {
+            timer += Time.deltaTime;
+
+            fadePanel.alpha = Mathf.Clamp01(
+                timer / fadeDuration
+            );
+
+            yield return null;
+        }
+
+        fadePanel.alpha = 1f;
+
+        Debug.Log("Ending fade completed.");
     }
 }

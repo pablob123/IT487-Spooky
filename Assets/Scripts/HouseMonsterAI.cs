@@ -1,6 +1,7 @@
 using System.Collections.Generic;
 using Pathfinding;
 using UnityEngine;
+using UnityEngine.SceneManagement;
 
 public class HouseMonsterAI : MonoBehaviour
 {
@@ -11,18 +12,32 @@ public class HouseMonsterAI : MonoBehaviour
     public float minWaitTime = 3f;
     public float maxWaitTime = 5f;
 
+    [Header("Key Stolen Aggression")]
+    public float stolenKeyMoveSpeed = 4f;
+    public float stolenKeyChaseSpeed = 5f;
+    public float stolenKeyMinWaitTime = 0.5f;
+    public float stolenKeyMaxWaitTime = 2f;
+
+    [Header("Attic Unlocked Aggression")]
+    public float atticMoveSpeed = 4.5f;
+    public float atticChaseSpeed = 5.5f;
+    public float atticMinWaitTime = 0.25f;
+    public float atticMaxWaitTime = 1f;
+
     [Header("Chase")]
     public float chaseSpeed = 4.5f;
     public float currentDetectionRange;
     public float sneakDetectionRange = 5f;
     public float detectionRange = 7f;
 
-    // Walking proximity detection
     public float walkingDetectionRadius = 2f;
 
     public float catchDistance = 0.6f;
     public float attackRecoveryTime = 1.5f;
     private float recoveryTimer = 0f;
+
+    [Header("Key Stealing")]
+    public float keyStealDistance = 1.2f;
     public LayerMask wallLayer;
 
     [Range(0f, 360f)]
@@ -49,6 +64,16 @@ public class HouseMonsterAI : MonoBehaviour
     public bool isGoingToStairs = false;
 
     private float floorTravelTimer;
+
+    [Header("Candle Distraction")]
+    public float candleDetectionRange = 7f;
+    public float candleReachDistance = 0.8f;
+    public float candleDistractionTime = 10f;
+
+    public bool isDistractedByCandle = false;
+
+    private PlacedCandle targetCandle;
+    private float candleTimer;
 
     [Header("Investigation")]
     public float searchRadius = 5f;
@@ -139,7 +164,9 @@ public class HouseMonsterAI : MonoBehaviour
 
     void Update()
     {
-        if (HouseDialogueManager.IsDialogueActive)
+        UpdateAggression();
+
+        if (HouseDialogueManager.ShouldPauseMonster)
         {
             if (!pausedForDialogue)
             {
@@ -185,6 +212,10 @@ public class HouseMonsterAI : MonoBehaviour
 
         if (canSeePlayer)
         {
+            isDistractedByCandle = false;
+            targetCandle = null;
+            candleTimer = 0f;
+
             isChasing = true;
             lastSeenTime = Time.time;
             lastKnownPosition = player.position;
@@ -200,6 +231,15 @@ public class HouseMonsterAI : MonoBehaviour
 
         if (isChasing)
         {
+            if (HouseDialogueManager.IsTVDialogue)
+            {
+                HouseDialogueManager dialogue =
+                    FindAnyObjectByType<HouseDialogueManager>();
+
+                if (dialogue != null)
+                    dialogue.InterruptTVDialogue();
+            }
+
             if (player == null ||
                 (!canSeePlayer &&
                 Time.time - lastSeenTime > loseSightTime &&
@@ -247,6 +287,16 @@ public class HouseMonsterAI : MonoBehaviour
                 }
             }
         }
+        else if (isDistractedByCandle)
+        {
+            InvestigateCandle();
+        }
+
+        else if (FindVisibleCandle())
+        {
+            InvestigateCandle();
+        }
+
         else if (isInvestigating)
         {
             Investigate();
@@ -274,6 +324,131 @@ public class HouseMonsterAI : MonoBehaviour
             chaseGlow.SetActive(isChasing);
     }
 
+    bool FindVisibleCandle()
+    {
+        PlacedCandle nearest = null;
+        float nearestDistance = candleDetectionRange;
+
+        foreach (PlacedCandle candle in
+            FindObjectsByType<PlacedCandle>())
+        {
+            if (!candle.isLit)
+                continue;
+
+            Vector2 direction =
+                candle.transform.position - transform.position;
+
+            float distance = direction.magnitude;
+
+            if (distance > nearestDistance)
+                continue;
+
+            if (Vector2.Angle(facingDirection, direction)
+                > visionAngle / 2f)
+                continue;
+
+            if (Physics2D.Linecast(
+                transform.position,
+                candle.transform.position,
+                wallLayer).collider != null)
+                continue;
+
+            nearest = candle;
+            nearestDistance = distance;
+        }
+
+        if (nearest == null)
+            return false;
+
+        targetCandle = nearest;
+        isDistractedByCandle = true;
+        candleTimer = candleDistractionTime;
+
+        isInvestigating = false;
+        isLookingAround = false;
+        isGoingToStairs = false;
+        isCheckingWardrobe = false;
+        isWaiting = false;
+        hasDestination = false;
+
+        targetWardrobe = null;
+        witnessedWardrobe = null;
+
+        ai.maxSpeed = moveSpeed;
+        ai.isStopped = false;
+        ai.destination = targetCandle.transform.position;
+        ai.SearchPath();
+
+        Debug.Log("Monster spotted a lit candle.");
+
+        return true;
+    }
+
+    void InvestigateCandle()
+    {
+        if (targetCandle == null || !targetCandle.isLit)
+        {
+            EndCandleDistraction();
+            return;
+        }
+
+        Vector2 direction =
+            targetCandle.transform.position - transform.position;
+
+        float distance = direction.magnitude;
+
+        if (distance > candleReachDistance)
+        {
+            if (!ai.pathPending &&
+                (ai.reachedEndOfPath || !ai.hasPath))
+            {
+                EndCandleDistraction();
+                return;
+            }
+
+            ai.isStopped = false;
+            animationPlayer(ai.velocity);
+            return;
+        }
+
+        ai.isStopped = true;
+
+        if (direction.sqrMagnitude > 0.01f)
+        {
+            facingDirection = direction.normalized;
+
+            if (direction.x != 0f)
+                faceRight = direction.x > 0f;
+        }
+
+        UpdateVisionLight();
+        animationPlayer(Vector2.zero);
+
+        candleTimer -= Time.deltaTime;
+
+        if (candleTimer <= 0f)
+        {
+            targetCandle.Extinguish();
+
+            Debug.Log("Monster extinguished candle.");
+
+            EndCandleDistraction();
+        }
+    }
+
+    void EndCandleDistraction()
+    {
+        isDistractedByCandle = false;
+        targetCandle = null;
+        candleTimer = 0f;
+
+        isWaiting = false;
+        hasDestination = false;
+
+        ResetFloorTravelTimer();
+        PickRandomDestination();
+    }
+
     public void WitnessWardrobeEntry(WardrobeInteraction wardrobe)
     {
         if (HouseDialogueManager.IsDialogueActive)
@@ -291,7 +466,7 @@ public class HouseMonsterAI : MonoBehaviour
     void UpdateMonsterEffects()
     {
         if (player == null ||
-            HouseDialogueManager.IsDialogueActive ||
+            HouseDialogueManager.ShouldPauseMonster ||
             (houseGameOver != null && houseGameOver.isGameOver))
         {
             StopMonsterEffects();
@@ -638,10 +813,17 @@ public class HouseMonsterAI : MonoBehaviour
 
     void ResetFloorTravelTimer()
     {
-        floorTravelTimer = Random.Range(
-            minRoamTime,
-            maxRoamTime
-        );
+        if (SceneManager.GetActiveScene().name == "House Basement")
+        {
+            floorTravelTimer = Random.Range(5f, 10f);
+        }
+        else
+        {
+            floorTravelTimer = Random.Range(
+                minRoamTime,
+                maxRoamTime
+            );
+        }
     }
 
     void StartStairTravel()
@@ -750,7 +932,6 @@ public class HouseMonsterAI : MonoBehaviour
         if (hit.collider != null)
             return false;
 
-        // Detect nearby players walking normally
         if (distance <= walkingDetectionRadius &&
             playerMovement.isMoving &&
             !playerMovement.isSneaking)
@@ -779,6 +960,67 @@ public class HouseMonsterAI : MonoBehaviour
         return true;
     }
 
+    public bool CanStealKey()
+    {
+        if (PlayerManager.Instance == null ||
+            !PlayerManager.Instance.mainGameStarted ||
+            PlayerManager.Instance.hasAtticKey ||
+            PlayerManager.Instance.atticUnlocked)
+            return false;
+
+        if (player == null ||
+            isChasing ||
+            recoveryTimer > 0f ||
+            HouseDialogueManager.IsDialogueActive ||
+            (houseGameOver != null && houseGameOver.isGameOver))
+            return false;
+
+        PlayerMovement movement =
+            player.GetComponent<PlayerMovement>();
+
+        if (movement == null ||
+            !movement.isSneaking ||
+            movement.isHidden)
+            return false;
+
+        Vector2 directionToPlayer =
+            player.position - transform.position;
+
+        if (directionToPlayer.magnitude > keyStealDistance)
+            return false;
+
+        if (Vector2.Angle(facingDirection, directionToPlayer) < 90f)
+            return false;
+
+        if (Physics2D.Linecast(
+            transform.position,
+            player.position,
+            wallLayer).collider != null)
+            return false;
+
+        return true;
+    }
+    public bool StealKey()
+    {
+        if (!CanStealKey())
+            return false;
+
+        PlayerManager.Instance.hasAtticKey = true;
+
+        ItemPickupAudio pickupAudio =
+            player.GetComponentInChildren<ItemPickupAudio>();
+
+        if (pickupAudio != null)
+            pickupAudio.PlayPickupSound();
+
+        if (ItemNotification.Instance != null)
+            ItemNotification.Instance.ShowItem("Attic Key");
+
+        Debug.Log("Attic key stolen!");
+
+        return true;
+    }
+
     void ChasePlayer()
     {
         ai.isStopped = false;
@@ -788,6 +1030,32 @@ public class HouseMonsterAI : MonoBehaviour
 
         isWaiting = false;
         hasDestination = false;
+    }
+
+    void UpdateAggression()
+    {
+        if (PlayerManager.Instance == null)
+            return;
+
+        if (PlayerManager.Instance.atticUnlocked)
+        {
+            moveSpeed = atticMoveSpeed;
+            chaseSpeed = atticChaseSpeed;
+            minWaitTime = atticMinWaitTime;
+            maxWaitTime = atticMaxWaitTime;
+        }
+        else if (PlayerManager.Instance.hasAtticKey)
+        {
+            moveSpeed = stolenKeyMoveSpeed;
+            chaseSpeed = stolenKeyChaseSpeed;
+            minWaitTime = stolenKeyMinWaitTime;
+            maxWaitTime = stolenKeyMaxWaitTime;
+        }
+
+        if (isWaiting)
+            waitTimer = Mathf.Min(waitTimer, maxWaitTime);
+
+        ai.maxSpeed = isChasing ? chaseSpeed : moveSpeed;
     }
 
     void Roam()
@@ -817,7 +1085,6 @@ public class HouseMonsterAI : MonoBehaviour
             (ai.reachedEndOfPath || !ai.hasPath))
         {
             ai.isStopped = true;
-
             isWaiting = true;
 
             waitTimer = Random.Range(

@@ -10,13 +10,15 @@ public class HealthMonitorUI : MonoBehaviour
     public float displayTime = 3f;
     public float fadeTime = 0.5f;
 
+    public bool alwaysVisible = false;
+
     private float displayTimer;
     private int previousHealth;
     private PlayerHealth playerHealth;
 
     void Start()
     {
-        canvasGroup.alpha = 0f;
+        canvasGroup.alpha = alwaysVisible ? 1f : 0f;
     }
 
     void Update()
@@ -25,10 +27,10 @@ public class HealthMonitorUI : MonoBehaviour
         {
             playerHealth = FindFirstObjectByType<PlayerHealth>();
 
-            if (playerHealth != null)
-                previousHealth = playerHealth.currentHealth;
+            if (playerHealth == null)
+                return;
 
-            return;
+            previousHealth = playerHealth.currentHealth;
         }
 
         if (playerHealth.currentHealth != previousHealth)
@@ -55,6 +57,12 @@ public class HealthMonitorUI : MonoBehaviour
             case 0:
                 SetStatus("DEAD", "#E14C4C", 0f);
                 break;
+        }
+
+        if (alwaysVisible)
+        {
+            canvasGroup.alpha = 1f;
+            return;
         }
 
         if (displayTimer > 0f)

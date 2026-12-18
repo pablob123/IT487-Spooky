@@ -24,6 +24,12 @@ public class PlayerHealth : MonoBehaviour
 
         currentHealth--;
 
+        InventoryToggle inventory =
+            FindAnyObjectByType<InventoryToggle>();
+
+        if (inventory != null)
+            inventory.CloseInventory();
+
         Debug.Log("Player Health: " + currentHealth);
 
         if (currentHealth <= 0)
@@ -37,7 +43,14 @@ public class PlayerHealth : MonoBehaviour
     public void Heal()
     {
         if (currentHealth > 0 && currentHealth < maxHealth)
+        {
             currentHealth++;
+
+            HealFlash healFlash = FindFirstObjectByType<HealFlash>();
+
+            if (healFlash != null)
+                healFlash.Flash();
+        }
     }
 
     IEnumerator Invincibility()

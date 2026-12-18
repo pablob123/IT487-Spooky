@@ -9,14 +9,14 @@ public class PlayerMovement : MonoBehaviour
 
     Rigidbody2D rb;
     Vector2 currentInput;
-    private Vector2 lastMoveDirection = Vector2.down;
-
+    public Vector2 lastMoveDirection = Vector2.down;
     public bool isMovementLocked = false;
     public bool isHidden = false;
 
     public bool isSneaking => Input.GetKey(KeyCode.LeftShift)
-                              && !isMovementLocked
-                              && !isAutoWalking;
+                          && !isMovementLocked
+                          && !isAutoWalking
+                          && !InventoryToggle.IsOpen;
 
     public bool isMoving => currentInput != Vector2.zero;
 
@@ -75,7 +75,7 @@ public class PlayerMovement : MonoBehaviour
             playerAnim(currentInput);
         }
 
-        else if (!isMovementLocked)
+        else if (!isMovementLocked && !InventoryToggle.IsOpen)
         {
             currentInput = GetInput();
             rb.linearVelocity = currentInput * currentMoveSpeed;

@@ -26,5 +26,8 @@ EditorBuildSettings:
   - enabled: 1
     path: Assets/Scenes/House Floor 2.unity
     guid: 899f2bf85f9e15643a68bae6e9b61db0
+  - enabled: 1
+    path: Assets/Scenes/EscapeHallway.unity
+    guid: e7bae38e42e655f4d9e044386cc36543
   m_configObjects:
     com.unity.input.settings.actions: {fileID: -944628639613478452, guid: 2bcd2660ca9b64942af0de543d8d7100, type: 3}

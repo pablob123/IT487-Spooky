@@ -60,6 +60,18 @@ public class changeFloor : MonoBehaviour, IInteractable
                 PlayerManager.Instance.hasAtticKey = false;
                 PlayerManager.Instance.atticUnlocked = true;
 
+                HouseDialogueManager dialogue =
+                    FindFirstObjectByType<HouseDialogueManager>();
+
+                if (dialogue != null)
+                {
+                    dialogue.SetObjective(
+                        PlayerManager.safeUnlocked
+                        ? "Pick up the crowbar"
+                        : "Unlock the safe"
+                    );
+                }
+
                 Debug.Log("Attic unlocked.");
 
                 return true;
