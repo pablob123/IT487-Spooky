@@ -18,13 +18,22 @@ public class HouseGameOver : MonoBehaviour
 
         isGameOver = true;
 
-        GameObject player = GameObject.FindGameObjectWithTag("Player");
+        InventoryToggle inventory =
+            GetComponent<InventoryToggle>();
+
+        if (inventory != null)
+            inventory.CloseInventory();
+
+        GameObject player =
+            GameObject.FindGameObjectWithTag("Player");
 
         if (player != null)
         {
-            player.GetComponent<PlayerMovement>().isMovementLocked = true;
+            player.GetComponent<PlayerMovement>()
+                .isMovementLocked = true;
 
-            Interactor interactor = player.GetComponent<Interactor>();
+            Interactor interactor =
+                player.GetComponent<Interactor>();
 
             if (interactor != null)
                 interactor.enabled = false;

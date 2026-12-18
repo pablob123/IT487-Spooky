@@ -1,4 +1,5 @@
 using UnityEngine;
+using System.Collections;
 
 public class PlayerInv : MonoBehaviour
 {
@@ -37,31 +38,39 @@ public class PlayerInv : MonoBehaviour
                     Debug.Log("AMBUSH TRIGGER ACTIVATED!");
                 }
 
-                Debug.Log("Pickup sound triggered!");
-
-                if (pickupAudio != null && pickupSound != null)
-                {
-                    pickupAudio.PlayOneShot(pickupSound);
-                }
-                else
-                {
-                    Debug.LogWarning("Pickup Audio or Pickup Sound is missing!");
-                }
-
-                if (dialogueManager != null)
-                {
-                    dialogueManager.StartDialogue(
-                        new string[]
-                        {
-                            "I need to get out of here and head back home."
-                        },
-                        false
-                    );
-                }
+                StartCoroutine(PickupDialogue());
             }
 
             itemInRange.SetActive(false);
             itemInRange = null;
+        }
+    }
+
+    private IEnumerator PickupDialogue()
+    {
+        if (pickupAudio != null && pickupSound != null)
+        {
+            pickupAudio.PlayOneShot(pickupSound);
+
+            yield return new WaitForSeconds(
+                pickupSound.length / Mathf.Max(
+                    Mathf.Abs(pickupAudio.pitch), 0.01f)
+            );
+        }
+        else
+        {
+            Debug.LogWarning("Pickup Audio or Pickup Sound is missing!");
+        }
+
+        if (dialogueManager != null)
+        {
+            dialogueManager.StartDialogue(
+                new string[]
+                {
+                    "I need to get out of here and head back home."
+                },
+                false
+            );
         }
     }
 

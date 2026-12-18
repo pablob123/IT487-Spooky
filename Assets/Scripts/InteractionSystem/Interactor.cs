@@ -1,4 +1,5 @@
 using UnityEngine;
+using TMPro;
 
 public class Interactor : MonoBehaviour
 {
@@ -19,6 +20,10 @@ public class Interactor : MonoBehaviour
 
     private void Update()
     {
+        if (SafeUI.IsOpen)
+            return;
+        if (InventoryToggle.IsOpen)
+            return;
         if (GetComponent<PlayerMovement>().isHidden)
         {
             if (_interactionPromptUI.isDisplayed)
@@ -28,6 +33,34 @@ public class Interactor : MonoBehaviour
                 interactable is WardrobeInteraction)
             {
                 interactable.Interact(this);
+            }
+
+            return;
+        }
+
+        HouseMonsterAI monster =
+            FindFirstObjectByType<HouseMonsterAI>();
+
+        if (monster != null && monster.CanStealKey())
+        {
+            _interactionPromptUI.SetUp("E to Steal Key");
+
+            if (Input.GetKeyDown(KeyCode.E))
+            {
+                if (monster.StealKey())
+                {
+                    _interactionPromptUI.Close();
+
+                    HouseDialogueManager dialogueManager =
+                        FindFirstObjectByType<HouseDialogueManager>();
+
+                    if (dialogueManager != null)
+                    {
+                        dialogueManager.objectiveText
+                            .GetComponent<TMP_Text>().text =
+                            "Objective: Unlock the attic";
+                    }
+                }
             }
 
             return;

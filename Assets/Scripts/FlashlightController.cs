@@ -13,6 +13,7 @@ public class FlashlightController : MonoBehaviour
     [SerializeField] private float rotationSpeed = 720f;
 
     private bool isOn = false;
+    public Light2D Flashlight => flashlight;
     public bool hasFlashlight = false;
     private Vector2 facingDirection = Vector2.down;
 
@@ -21,10 +22,15 @@ public class FlashlightController : MonoBehaviour
 
     private bool testingMode = false;
 
+    private InventoryUI inventory;
+
     void Start()
     {
         if (inventoryManager == null)
             inventoryManager = FindAnyObjectByType<InventoryManager>();
+
+        inventory = FindFirstObjectByType<InventoryUI>(
+            FindObjectsInactive.Include);
 
         if (flashlight != null)
             flashlight.enabled = isOn;
@@ -34,6 +40,9 @@ public class FlashlightController : MonoBehaviour
 
     void Update()
     {
+        if (InventoryToggle.IsOpen || SafeUI.IsOpen)
+            return;
+
 #if UNITY_EDITOR
         HandleTestingMode();
 #endif
@@ -84,7 +93,6 @@ public class FlashlightController : MonoBehaviour
             Debug.Log("Flashlight testing mode: " + testingMode);
         }
 
-        // Keep testing darkness active across floor changes
         if (testingMode || Input.GetKeyDown(KeyCode.F8))
         {
             GameObject houseLight = GameObject.Find("HouseLight");
@@ -109,7 +117,26 @@ public class FlashlightController : MonoBehaviour
 
     private void HandleToggle()
     {
-        if (!hasFlashlight && !testingMode) return;
+        if (!hasFlashlight && !testingMode)
+            return;
+
+        if (HouseDialogueManager.IsDialogueActive ||
+            (player != null && player.isMovementLocked))
+            return;
+
+        if (!testingMode &&
+            (inventory == null || inventory.equippedSlot != 1))
+        {
+            isOn = false;
+
+            if (flashlight != null)
+                flashlight.enabled = false;
+
+            if (playerLight != null)
+                playerLight.SetActive(KitchenTrigger.powerOut);
+
+            return;
+        }
 
         if (Input.GetKeyDown(toggleKey) && flashlight != null)
         {

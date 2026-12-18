@@ -18,6 +18,9 @@ public class HouseMonsterManager : MonoBehaviour
     public float minOffscreenTime = 15f;
     public float maxOffscreenTime = 30f;
 
+    public float minBasementTime = 5f;
+    public float maxBasementTime = 10f;
+
     [Header("Offscreen Movement")]
     public float offscreenMoveSpeed = 3.5f;
     public float offscreenRoamRadius = 10f;
@@ -57,7 +60,7 @@ public class HouseMonsterManager : MonoBehaviour
     void Update()
     {
         // Pause offscreen monster behavior during dialogue
-        if (HouseDialogueManager.IsDialogueActive)
+        if (HouseDialogueManager.ShouldPauseMonster)
             return;
 
         if (!monsterUnlocked)
@@ -324,11 +327,9 @@ public class HouseMonsterManager : MonoBehaviour
         }
     }
 
-    // Follow the player during a chase
     public void OnPlayerChangedFloor(string destinationFloor)
     {
-        // Do not initiate pursuit during dialogue
-        if (HouseDialogueManager.IsDialogueActive)
+        if (HouseDialogueManager.ShouldPauseMonster)
             return;
 
         if (!monsterUnlocked || currentMonster == null)
@@ -394,8 +395,7 @@ public class HouseMonsterManager : MonoBehaviour
         if (!monsterUnlocked)
             return;
 
-        // Prevent floor changes during dialogue
-        if (HouseDialogueManager.IsDialogueActive)
+        if (HouseDialogueManager.ShouldPauseMonster)
             return;
 
         string previousFloor = monsterFloor;
@@ -622,10 +622,20 @@ public class HouseMonsterManager : MonoBehaviour
 
     void ResetTimer()
     {
-        offscreenTimer = Random.Range(
-            minOffscreenTime,
-            maxOffscreenTime
-        );
+        if (monsterFloor == "House Basement")
+        {
+            offscreenTimer = Random.Range(
+                minBasementTime,
+                maxBasementTime
+            );
+        }
+        else
+        {
+            offscreenTimer = Random.Range(
+                minOffscreenTime,
+                maxOffscreenTime
+            );
+        }
     }
 
     void OnDestroy()

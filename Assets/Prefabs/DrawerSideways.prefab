@@ -12,7 +12,7 @@ GameObject:
   - component: {fileID: 4380108331918742585}
   - component: {fileID: 6726333278628405591}
   - component: {fileID: -1985102683822627045}
-  m_Layer: 0
+  m_Layer: 6
   m_Name: DrawerSideways
   m_TagString: Untagged
   m_Icon: {fileID: 0}
@@ -153,9 +153,9 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: Unity.RenderPipelines.Universal.2D.Runtime::UnityEngine.Rendering.Universal.ShadowCaster2D
   m_ShadowGroup: 0
-  m_Priority: 0
+  m_Priority: 1
   m_ComponentVersion: 6
-  m_HasRenderer: 0
+  m_HasRenderer: 1
   m_UseRendererSilhouette: 1
   m_CastsShadows: 1
   m_SelfShadows: 0
@@ -175,11 +175,11 @@ MonoBehaviour:
   m_ShadowMesh:
     rid: 6627440868417077350
   m_CastingOption: 1
-  m_PreviousTrimEdge: 0
-  m_PreviousEdgeProcessing: -1
-  m_PreviousShadowCastingSource: -1
-  m_PreviousShadowShape2DSource: {fileID: 0}
-  m_PreviousShadowShape2DProviderHash: 0
+  m_PreviousTrimEdge: 0.07
+  m_PreviousEdgeProcessing: 1
+  m_PreviousShadowCastingSource: 2
+  m_PreviousShadowShape2DSource: {fileID: 4380108331918742585}
+  m_PreviousShadowShape2DProviderHash: -646221079
   m_SelectionSources:
     rid: 6627440868417077351
   references:

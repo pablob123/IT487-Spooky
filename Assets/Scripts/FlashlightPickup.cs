@@ -21,7 +21,7 @@ public class FlashlightPickup : MonoBehaviour, IInteractable
 
     public bool Interact(Interactor interactor)
     {
-        if (!BreakerInteraction.hasInspected)
+        if (!BreakerInteraction.hasInspected || hasFuse)
             return false;
 
         GameObject houseCanvas = GameObject.Find("HouseCanvas");
@@ -29,7 +29,7 @@ public class FlashlightPickup : MonoBehaviour, IInteractable
         HouseDialogueManager dialogueManager =
             houseCanvas.GetComponent<HouseDialogueManager>();
 
-        if (dialogueManager.dialoguePanel.activeSelf)
+        if (HouseDialogueManager.IsDialogueActive)
             return false;
 
         FlashlightController flashlight =
@@ -42,7 +42,7 @@ public class FlashlightPickup : MonoBehaviour, IInteractable
 
         hasFuse = true;
 
-        dialogueManager.StartDialogue(new string[]
+        dialogueManager.StartPickupDialogue(new string[]
         {
             "A flashlight. This should help.",
             "There's a spare fuse here too.",

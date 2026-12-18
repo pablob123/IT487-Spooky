@@ -9,6 +9,8 @@ public class MainMenu : MonoBehaviour
 
     public void StartGame()
     {
+        PlayerManager.ResetSafePuzzle();
+
         StartCoroutine(FadeOut());
     }
 
