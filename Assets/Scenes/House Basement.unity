@@ -9007,9 +9007,21 @@ PrefabInstance:
       value: 0
       objectReference: {fileID: 0}
     - target: {fileID: 5399261110430138476, guid: 8a0c893879fb02e448b86312c3b87047, type: 3}
+      propertyPath: m_Size.x
+      value: 0.4375
+      objectReference: {fileID: 0}
+    - target: {fileID: 5399261110430138476, guid: 8a0c893879fb02e448b86312c3b87047, type: 3}
+      propertyPath: m_Size.y
+      value: 0.5625
+      objectReference: {fileID: 0}
+    - target: {fileID: 5399261110430138476, guid: 8a0c893879fb02e448b86312c3b87047, type: 3}
       propertyPath: m_Sprite
       value: 
-      objectReference: {fileID: 268136057272037694, guid: a3b778b1508daf148991eb1404a77b4b, type: 3}
+      objectReference: {fileID: -993592089, guid: a3b778b1508daf148991eb1404a77b4b, type: 3}
+    - target: {fileID: 5399261110430138476, guid: 8a0c893879fb02e448b86312c3b87047, type: 3}
+      propertyPath: m_WasSpriteAssigned
+      value: 1
+      objectReference: {fileID: 0}
     - target: {fileID: 8996279878982989948, guid: 8a0c893879fb02e448b86312c3b87047, type: 3}
       propertyPath: m_Sprite
       value: 
