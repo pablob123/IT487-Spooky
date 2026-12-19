@@ -59,7 +59,8 @@ public class HouseMonsterManager : MonoBehaviour
 
     void Update()
     {
-        // Pause offscreen monster behavior during dialogue
+        if (PauseMenu.IsPaused)
+            return;
         if (HouseDialogueManager.ShouldPauseMonster)
             return;
 

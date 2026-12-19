@@ -40,6 +40,8 @@ public class FlashlightController : MonoBehaviour
 
     void Update()
     {
+        if (PauseMenu.IsPaused)
+            return;
         if (InventoryToggle.IsOpen || SafeUI.IsOpen)
             return;
 

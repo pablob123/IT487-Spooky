@@ -2,6 +2,7 @@ using System.Collections.Generic;
 using Pathfinding;
 using UnityEngine;
 using UnityEngine.SceneManagement;
+using UnityEngine.Rendering.Universal;
 
 public class HouseMonsterAI : MonoBehaviour
 {
@@ -104,6 +105,9 @@ public class HouseMonsterAI : MonoBehaviour
     private Transform player;
     private AIPath ai;
 
+    // NEW: Flashlight reference
+    private FlashlightController flashlightController;
+
     private bool pausedForDialogue = false;
     private bool wasStopped = false;
     private float dialoguePauseStart;
@@ -133,7 +137,14 @@ public class HouseMonsterAI : MonoBehaviour
             GameObject.FindGameObjectWithTag("Player");
 
         if (playerObject != null)
+        {
             player = playerObject.transform;
+
+            // NEW: Find player's flashlight
+            flashlightController =
+                playerObject.GetComponentInChildren<
+                    FlashlightController>(true);
+        }
 
         houseGameOver =
             FindFirstObjectByType<HouseGameOver>();
@@ -164,6 +175,8 @@ public class HouseMonsterAI : MonoBehaviour
 
     void Update()
     {
+        if (PauseMenu.IsPaused)
+            return;
         UpdateAggression();
 
         if (HouseDialogueManager.ShouldPauseMonster)
@@ -291,12 +304,10 @@ public class HouseMonsterAI : MonoBehaviour
         {
             InvestigateCandle();
         }
-
         else if (FindVisibleCandle())
         {
             InvestigateCandle();
         }
-
         else if (isInvestigating)
         {
             Investigate();
@@ -462,7 +473,6 @@ public class HouseMonsterAI : MonoBehaviour
         Debug.Log("Monster witnessed player hiding in: " + wardrobe.name);
     }
 
-    // NEW: Update audio and camera shake
     void UpdateMonsterEffects()
     {
         if (player == null ||
@@ -914,7 +924,7 @@ public class HouseMonsterAI : MonoBehaviour
         PlayerMovement playerMovement =
             player.GetComponent<PlayerMovement>();
 
-        if (playerMovement.isHidden)
+        if (playerMovement == null || playerMovement.isHidden)
             return false;
 
         Vector2 directionToPlayer =
@@ -931,6 +941,13 @@ public class HouseMonsterAI : MonoBehaviour
 
         if (hit.collider != null)
             return false;
+
+        // NEW: Flashlight detection
+        if (CanDetectFlashlight())
+        {
+            animationPlayer(directionToPlayer);
+            return true;
+        }
 
         if (distance <= walkingDetectionRadius &&
             playerMovement.isMoving &&
@@ -960,6 +977,39 @@ public class HouseMonsterAI : MonoBehaviour
         return true;
     }
 
+    // NEW: Detect when the flashlight shines on the monster
+    bool CanDetectFlashlight()
+    {
+        if (flashlightController == null)
+            return false;
+
+        Light2D light = flashlightController.Flashlight;
+
+        if (light == null || !light.isActiveAndEnabled)
+            return false;
+
+        Vector2 direction =
+            transform.position - light.transform.position;
+
+        // Check flashlight distance
+        if (direction.magnitude > light.pointLightOuterRadius)
+            return false;
+
+        // Check flashlight angle
+        if (Vector2.Angle(light.transform.up, direction)
+            > light.pointLightOuterAngle / 2f)
+            return false;
+
+        // Walls block flashlight detection
+        if (Physics2D.Linecast(
+            light.transform.position,
+            transform.position,
+            wallLayer).collider != null)
+            return false;
+
+        return true;
+    }
+
     public bool CanStealKey()
     {
         if (PlayerManager.Instance == null ||
@@ -983,6 +1033,10 @@ public class HouseMonsterAI : MonoBehaviour
             movement.isHidden)
             return false;
 
+        // NEW: Cannot steal key while shining flashlight at monster
+        if (CanDetectFlashlight())
+            return false;
+
         Vector2 directionToPlayer =
             player.position - transform.position;
 
@@ -1000,6 +1054,7 @@ public class HouseMonsterAI : MonoBehaviour
 
         return true;
     }
+
     public bool StealKey()
     {
         if (!CanStealKey())

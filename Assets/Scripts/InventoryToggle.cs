@@ -17,6 +17,8 @@ public class InventoryToggle : MonoBehaviour
 
     void Update()
     {
+        if (PauseMenu.IsPaused)
+            return;
         if (SafeUI.IsOpen)
             return;
         if (houseGameOver != null && houseGameOver.isGameOver)

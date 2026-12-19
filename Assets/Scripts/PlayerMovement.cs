@@ -55,6 +55,8 @@ public class PlayerMovement : MonoBehaviour
 
     void Update()
     {
+        if (PauseMenu.IsPaused)
+            return;
         outsideMonster = FindAnyObjectByType<EnemyAI>(FindObjectsInactive.Include);
         houseMonster = FindAnyObjectByType<HouseMonsterAI>(FindObjectsInactive.Include); //I know this is bad practice I dont what else to do though - Justice
         if (isAutoWalking)
