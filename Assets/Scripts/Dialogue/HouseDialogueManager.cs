@@ -78,6 +78,8 @@ public class HouseDialogueManager : MonoBehaviour
     public static bool ShouldPauseMonster =>
         IsDialogueActive && !IsTVDialogue;
 
+    public GameObject endingPanel;
+
     void Awake()
     {
         if (instance != null)
@@ -568,5 +570,10 @@ public class HouseDialogueManager : MonoBehaviour
         fadePanel.alpha = 1f;
 
         Debug.Log("Ending fade completed.");
+
+        yield return new WaitForSeconds(2f);
+
+        endingPanel.transform.SetAsLastSibling();
+        endingPanel.SetActive(true);
     }
 }

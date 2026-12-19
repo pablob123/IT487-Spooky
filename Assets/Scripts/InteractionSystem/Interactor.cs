@@ -20,6 +20,8 @@ public class Interactor : MonoBehaviour
 
     private void Update()
     {
+        if (PauseMenu.IsPaused)
+            return;
         if (SafeUI.IsOpen)
             return;
         if (InventoryToggle.IsOpen)

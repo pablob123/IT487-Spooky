@@ -60,7 +60,8 @@ public class BoardedExit : MonoBehaviour, IInteractable
 
     void Update()
     {
-        // TEMPORARY: Press P to test the crowbar
+        if (PauseMenu.IsPaused)
+            return;
 #if UNITY_EDITOR
         if (Input.GetKeyDown(KeyCode.P))
         {

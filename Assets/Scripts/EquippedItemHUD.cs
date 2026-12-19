@@ -32,6 +32,8 @@ public class EquippedItemHUD : MonoBehaviour
 
     void Update()
     {
+        if (PauseMenu.IsPaused)
+            return;
         if (SafeUI.IsOpen)
         {
             canvasGroup.alpha = 0f;
